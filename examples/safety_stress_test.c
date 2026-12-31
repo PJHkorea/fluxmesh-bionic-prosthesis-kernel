@@ -1,4 +1,4 @@
-/* %%writefile safety_stress_test.c*/
+/* %%writefile safety_stress_test.c */
 /**
  * @file safety_stress_test.c
  * @brief Adversarial fault-injection & deterministic WCET benchmark for FluxMesh Prosthesis Kernel.
@@ -126,10 +126,8 @@ int main(void) {
         EmgIntentOutput asc = fluxmesh_emg_map_intent(&rom, clean_emg);
         fluxmesh_intent_bridge_publish(&asc);
 
-        for (uint16_t i = 0; i < TACT_CH; ++i) {
-            clean_tact[i] = fluxmesh_3d_cell_step(&tact_cells[i], raw_tact[i], 0.9921f, 0.1253f);
-            vecs[i] = fluxmesh_3d_core_step(&nodes[i], &topo[i], clean_tact, TACT_CH);
-        }
+        for (uint16_t i = 0; i < TACT_CH; ++i) clean_tact[i] = fluxmesh_3d_cell_step(&tact_cells[i], raw_tact[i], 0.9921f, 0.1253f);
+        for (uint16_t i = 0; i < TACT_CH; ++i) vecs[i] = fluxmesh_3d_core_step(&nodes[i], &topo[i], clean_tact, TACT_CH);
 
         double torque = 0.0;
         if (fluxmesh_intent_bridge_consume(&rx_out, &seq) && rx_out.active_mode > 0U) {
@@ -158,10 +156,9 @@ int main(void) {
         EmgIntentOutput asc = fluxmesh_emg_map_intent(&rom, clean_emg);
         fluxmesh_intent_bridge_publish(&asc);
 
-        for (uint16_t i = 0; i < TACT_CH; ++i) {
-            clean_tact[i] = fluxmesh_3d_cell_step(&tact_cells[i], raw_tact[i], 0.9921f, 0.1253f);
-            vecs[i] = fluxmesh_3d_core_step(&nodes[i], &topo[i], clean_tact, TACT_CH);
-        }
+        for (uint16_t i = 0; i < TACT_CH; ++i) clean_tact[i] = fluxmesh_3d_cell_step(&tact_cells[i], raw_tact[i], 0.9921f, 0.1253f);
+        for (uint16_t i = 0; i < TACT_CH; ++i) vecs[i] = fluxmesh_3d_core_step(&nodes[i], &topo[i], clean_tact, TACT_CH);
+
         if (fluxmesh_intent_bridge_consume(&rx_out, &seq) && rx_out.active_mode > 0U) {
             sink = fluxmesh_slip_torque_step(&slip, topo, vecs, nodes, tact_cells, TACT_CH, rx_out.target_base_torque_nm);
         }
@@ -172,7 +169,7 @@ int main(void) {
         if (dt_us > max_us) max_us = dt_us;
     }
     (void)sink;
-    printf("[PASS] Test 4: 100k-Tick Real-Time Benchmark -> Avg: %.3f us | WCET: %.3f us (Budget: 1000.0 us)\n",
+    printf("[PASS] Test 4: 100k-Tick Real-Time Benchmark -> Avg: %.3f us | Host Peak: %.3f us (Budget: 1000.0 us)\n",
            sum_us / 100000.0, max_us);
 
     return 0;
