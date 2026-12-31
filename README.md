@@ -159,15 +159,17 @@ fluxmesh-bionic-prosthesis-kernel/
    text	   data	    bss	    dec	    hex	filename
    8596	      0	   2536	  11132	   2b7c	prosth_m7.o
    text	   data	    bss	    dec	    hex	filename
-   8952	      0	   2537	  11489	   2ce1	prosth_rv64.o
+   8968	      0	   2537	  11505	   2cf1	prosth_rv64.o
    
 ```
 *Bare-metal static memory footprint (`arm-none-eabi-gcc` / `riscv64-unknown-elf-gcc -O3`):*
 
+
 | Target Architecture | Flash (`.text` + `.rodata`) | Initialized (`.data`) | Static SRAM (`.bss`) | Total Footprint |
 | :--- | :---: | :---: | :---: | :---: |
 | **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | `8,596 B` | `0 B` | `2,536 B` | **`11,132 B`** (~10.9 KB) |
-| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | `8,952 B` | `0 B` | `2,537 B` | **`11,489 B`** (~11.2 KB) |
+| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | `8,968 B` | `0 B` | `2,537 B` | **`11,505 B`** (~11.2 KB) |
+
 
 
 ### tools/verify_48ch.c
