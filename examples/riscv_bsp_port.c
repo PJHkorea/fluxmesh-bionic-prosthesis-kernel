@@ -11,7 +11,15 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include <string.h>
+#include <stdint.h>
+#include <stdbool.h>
+
+static inline void riscv_copy_f32(volatile float *dst, const volatile float *src, uint32_t count) {
+    for (uint32_t i = 0U; i < count; ++i) {
+        dst[i] = src[i];
+    }
+}
+
 
 /* Unity-build inclusion: renames kernel main() so multi_finger_hand_port.c
  * requires zero modifications while giving direct zero-overhead access to static state. */
@@ -230,7 +238,8 @@ void riscv_plic_external_isr(void) {
 
         uint32_t finished_bank = (RISCV_DMA_CH0->CR & RV_DMA_CR_CT) ? 0U : 1U;
         volatile float *dst = g_emg_bank ? g_emg_pong : g_emg_ping;
-        memcpy((void *)dst, (const void *)s_emg_dma_buf[finished_bank], 32U * sizeof(float));
+        riscv_copy_f32(dst, s_emg_dma_buf[finished_bank], 32U);
+
 
         prosth_emg_dma_isr();
     } else if (irq == PLIC_IRQ_DMA_TACT) {
@@ -239,7 +248,8 @@ void riscv_plic_external_isr(void) {
 
         uint32_t finished_bank = (RISCV_DMA_CH1->CR & RV_DMA_CR_CT) ? 0U : 1U;
         volatile float *dst = g_tact_bank ? g_tact_pong : g_tact_ping;
-        memcpy((void *)dst, (const void *)s_tact_dma_buf[finished_bank], 48U * sizeof(float));
+        riscv_copy_f32(dst, s_tact_dma_buf[finished_bank], 48U);
+
 
         prosth_tact_dma_isr();
     }
