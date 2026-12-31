@@ -1,3 +1,5 @@
+/* %%writefile fluxmesh_actuator_driver.h */
+
 /**
  * @file fluxmesh_actuator_driver.h
  * @brief Bare-metal, division-free actuator torque-to-current/PWM mapper with I2t thermal protection.
@@ -128,12 +130,14 @@ static inline ActuatorCommandOutput fluxmesh_actuator_step(
 ) {
     ActuatorCommandOutput out = { 0.0f, 0.0f, 0U, false };
 
-    /* [GUARD 1] Reject IEEE-754 NaN or negative torque commands immediately */
-    bool is_valid = (cmd_torque_nm == cmd_torque_nm)
-                 && (motor_vel_rads == motor_vel_rads)
-                 && (!st->fault_latched);
+    /* [GUARD 1] Immediate emergency zero-cutoff on IEEE-754 NaN or latched fault (bypasses slew limiter) */
+    if ((cmd_torque_nm != cmd_torque_nm) || (motor_vel_rads != motor_vel_rads) || st->fault_latched) {
+        st->prev_current_a = 0.0f;
+        return out; /* Zero current, zero voltage, 0 PWM ticks */
+    }
 
-    float safe_torque = (is_valid && (cmd_torque_nm > 0.0f)) ? cmd_torque_nm : 0.0f;
+    float safe_torque = (cmd_torque_nm > 0.0f) ? cmd_torque_nm : 0.0f;
+
 
     /* 1. Division-free Joint Torque -> Motor Phase Current conversion */
     float req_current = safe_torque * rom->inv_kt_gear;
