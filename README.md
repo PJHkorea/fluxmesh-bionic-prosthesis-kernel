@@ -76,7 +76,8 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── test_stm32h7_bsp.c                   # Host SIL & mock CMSIS register verification harness for STM32H7 BSP
 │   ├── riscv_bsp_port.c                     # Reference RISC-V RV64GC bare-metal BSP (CLINT 1kHz, PLIC DMA, PWM)
 │   └── test_riscv_bsp.c                     # Host SIL & mock MMIO register verification harness for RISC-V BSP
-
+│   └── sensory_feedback_port.c              # [Optional Extension] Charge-balanced biphasic TENS neuro-feedback interlock
+│
 │
 ├── tools/                             # Offline ROM Compilers & Utilities
 │   ├── README.md                      # 48-Ch anatomical hand layout & cutoff guide
@@ -345,6 +346,9 @@ arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -DUSE_PATIENT_EMG_ROM -I. -Iascendi
 
 # 9. RISC-V RV64GC Bare-Metal BSP & Mock CLINT/PLIC Verification (requires bionic_hand_rom.h)
 gcc -O3 -std=c11 -Wall -Wextra -I. -Iexamples -Iascending -Ibridge -Idescending examples/test_riscv_bsp.c -lm -o test_riscv_bsp && ./test_riscv_bsp
+
+# 10. [Optional Extension] Charge-Balanced Biphasic TENS Sensory Feedback Interlock
+gcc -O3 -std=c11 -Wall -Wextra examples/sensory_feedback_port.c -lm -o tens_sil && ./tens_sil
 
 ```
 
