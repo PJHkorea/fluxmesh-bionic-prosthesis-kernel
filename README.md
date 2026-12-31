@@ -20,45 +20,49 @@ The kernel decouples supraspinal motor intent (**Ascending**), local tactile spi
 
   +-------------------------+                                      +-----------------------------+
 
-  |  32-Ch sEMG Sensor Grid |                                      |   N-Ch 3D Tactile Array     |
-  +------------+------------+                                      +--------------+--------------+
+  |  32-Ch sEMG Sensor Grid |<- - - - - - - - - - - - - - - - - -+ |   N-Ch 3D Tactile Array     |
+  +------------+------------+     (1-bit sEMG Blanking Flag)     | +--------------+--------------+
 
-               |                                                                  |
-               v                                                                  v
-  +-------------------------+                                      +-----------------------------+
+               |                                                 |                |
+               v                                                 |                v
+  +-------------------------+                                    | +-----------------------------+
 
-  |  Fault Isolation &      |                                      |  3D Tangent Curl Rerouter   |
-  |  2D Spatial Rerouting   |                                      |  (Surface Normal Projection)|
-  +------------+------------+                                      +--------------+--------------+
+  |  Fault Isolation &      |                                    | |  3D Tangent Curl Rerouter   |
+  |  2D Spatial Rerouting   |                                    | | (Surface Normal Projection) |
+  +------------+------------+                                    | +--------------+--------------+
 
-               |                                                                  |
-               v                                                                  v
-  +-------------------------+       +--------------------+         +-----------------------------+
+               |                                                 |                |
+               v                                                 |                v
+  +-------------------------+       +--------------------+       | +-----------------------------+
 
-  |  L1 Synergy Mapper      |       | 25-Byte Ping-Pong  |         |  Incipient Slip Detector &  |
-  |  - Deadzone Gating      +------>| Double Buffer      +-------->|  Asymmetric Ratchet Torque  |
-  |  - Mode 0..3 Projection |       | + J1850 CRC8       |         |  (Mode 0 Reflex Inhibition) |
-  +-------------------------+       +--------------------+         +--------------+--------------+
-                                                                                  |
-                                                                   +--------------+--------------+
+  |  L1 Synergy Mapper      |       | 25-Byte Ping-Pong  |       | |  Incipient Slip Detector &  |
+  |  - Deadzone Gating      +------>| Double Buffer      +-------+>|  Asymmetric Ratchet Torque  |
+  |  - Mode 0..3 Projection |       | + J1850 CRC8       |       | |  (Mode 0 Reflex Inhibition) |
+  +-------------------------+       +--------------------+       | +--------------+--------------+
 
-                                                                   |                             |
-                                                                   v                             v
-                                                    +-----------------------------+   +----------+---------+
+                                                                 |                |
+                                                                 |   +------------+------------+
 
-                                                    | Clamped Actuator Torque(Nm) |   | 16-Byte Shadow     |
-                                                    | (I2t Thermal & Slew Guard)  |   | Ping-Pong + CRC8   |
-                                                    +-----------------------------+   +----------+---------+
-                                                                                                 |
-                                                                      [ SHADOW PATH ]            |
-                                                                      (Out-of-Band Async)        v
-                                                                                      +--------------------+
+                                                                 |   |                         |
+                                                                 |   v                         v
+                                                    +------------+---+----+       +------------+---------+
 
-                                                                                      | Charge-Balanced    |
-                                                                                      | Biphasic TENS      |
-                                                                                      | (<=2.0uC DC Fuse)  |
-                                                                                      +--------------------+
+                                                    | Clamped Actuator    |       | 16-Byte Shadow       |
+                                                    | Torque (Nm) & PWM   |       | Ping-Pong + CRC8     |
+                                                    | (I2t & Slew Guard)  |       +------------+---------+
+                                                    +---------------------+                    |
+                                                                     [ SHADOW PATH (Optional) ]|
+                                                                     (Out-of-Band / Sub-MCU)   v
+                                                                                  +------------+---------+
+
+                                                                                  | Charge-Balanced      |
+                                                                                  | Biphasic TENS        |
+                                                                                  | (<= 2.0 uC DC Fuse)  |
+                                                                                  +------------+---------+
+                                                                                               |
+                                                                 +- - - - - - - - - - - - - - -+
 ====================================================================================================
+
 ```
 
 ---
