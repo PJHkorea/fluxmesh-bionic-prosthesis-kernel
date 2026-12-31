@@ -64,7 +64,6 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── fluxmesh_slip_torque.h         # Sqrt-free incipient slip detector & ratchet compensator
 │
 └── examples/                          # Integration & Verification (Planned)
-    ├── zero_copy_bridge.cpp           # Zero-copy read-only NumPy/PyTorch FFI bridge
     └── bionic_prosthesis_e2e_demo.c   # End-to-end bare-metal C simulation & HIL test harness
 ```
 
