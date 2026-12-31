@@ -91,7 +91,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 23 sequential notebook cells (01_ through 23_)
+    └── README.md                      # 24 sequential notebook cells (01_ through 24_)
 
 
 
@@ -279,6 +279,15 @@ fluxmesh-bionic-prosthesis-kernel/
 [PASS] Test 5: CLINT 1 kHz ISR stepped mtimecmp=70000, PWMCMP2=307/4095 & Haptic HIGH
 ```
 
+### examples/sensory_feedback_port.c
+```text
+=== FluxMesh Charge-Balanced TENS Sensory Feedback Verification ===
+
+[PASS] Test 1: Sub-threshold contact (3.0 < 8.0) gated -> 0.00 mA
+[PASS] Test 2: Biphasic pulse (+8.25 / 0 / -8.25 mA) -> Net DC Charge: 0.000000 uC
+[PASS] Test 3: Over-pressure clamped to 15.0 mA & High-slip modulated to 50 Hz (20 ms)
+[PASS] Test 4: DC Charge Drift Fuse (>2.0 uC) & NaN fault latched permanent 0.00 mA E-Stop
+```
 ---
 
 ### `tools/generate_topo_rom.py`
