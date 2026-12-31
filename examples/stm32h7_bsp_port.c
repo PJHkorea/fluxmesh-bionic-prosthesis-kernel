@@ -198,7 +198,9 @@ void DMA1_Stream1_IRQHandler(void) {
     }
 }
 
+#ifndef TEST_STM32H7_BSP
 int main(void) {
     board_hardware_init();
     return kernel_main_loop();
 }
+#endif
