@@ -1,14 +1,15 @@
 # Google Colab Step-by-Step Verification Track
 
-This directory contains **21 sequential notebook cells (`01_` through `21_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 bare-metal BSP register tests, and end-to-end patient sEMG calibration ROM integration on a standard Google Colab CPU runtime.
+This directory contains **23 sequential notebook cells (`01_` through `23_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 & RISC-V bare-metal BSP register tests, and end-to-end patient sEMG calibration ROM integration on a standard Google Colab CPU runtime.
 
 ## How to Run
 
 1. **Select CPU Runtime:** Open a new Google Colab notebook (`Runtime > Change runtime type > CPU`). No GPU is required.
-2. **Paste Cells in Order (`01_` → `21_`):** Copy each file into its own code cell and run them sequentially.
+2. **Paste Cells in Order (`01_` → `23_`):** Copy each file into its own code cell and run them sequentially.
    * Cells `01_` through `05_`, `08_`, and `10_` emit the core C11 headers into `/content/` via `%%writefile`.
-   * Cells `06_`, `07_`, `09_`, and `11_` through `21_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), patient sEMG calibration tool (`20_`), and end-to-end patient ROM verification (`21_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
+   * Cells `06_`, `07_`, `09_`, and `11_` through `23_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), patient sEMG calibration tool (`20_` & `21_`), and RISC-V RV64GC bare-metal BSP (`22_` & `23_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
 3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, GCC automatically resolves quoted `#include "..."` headers from the current directory (`/content/`) when uncommenting the build lines at the bottom of the verification cells.
+
 
 
 
@@ -46,6 +47,8 @@ This directory contains **21 sequential notebook cells (`01_` through `21_`)** t
 * **`19_test_stm32h7_bsp.py`** — Writes and runs the 5-part mock CMSIS hardware register, DMA double-buffer handoff, and 1 kHz ISR verification harness (`test_stm32h7_bsp.c`).
 * **`20_calib_capture.py`** — Writes and self-tests the 32-channel patient sEMG calibration ROM compiler (`calib_capture.py`), generating a static `const EmgCalibrationROM` header and verifying Mode 0–3 decoding with electrode fault tolerance.
 * **`21_verify_patient_rom_e2e.py`** — Runs an end-to-end verification compiling a simulated patient's 32-Ch sEMG CSV into `emg_patient_rom.h` and executing the 5-finger hand port with `-DUSE_PATIENT_EMG_ROM`.
+- **`22_riscv_bsp_port.py`** — Writes the reference RISC-V RV64GC bare-metal Board Support Package (`riscv_bsp_port.c`) configuring FPU activation (`mstatus.FS`), 12-bit 5-axis PWM (`PWM0`/`PWM1`), drift-free 1 kHz CLINT timer (`mtimecmp`), and PLIC DMA routing with `fence iorw, iorw` (`~26.6 KB`).
+- **`23_test_riscv_bsp.py`** — Writes and runs the 5-part mock MMIO register, PLIC handshake, and 1 kHz CLINT timer verification harness (`test_riscv_bsp.c`).
 
 
 ## Reference Terminal Outputs
@@ -168,5 +171,19 @@ This directory contains **21 sequential notebook cells (`01_` through `21_`)** t
   Middle | Torque: 3.26 Nm | Current: 2.72 A | PWM: 1669/4095 | Derated: 0
   Ring   | Torque: 2.61 Nm | Current: 2.17 A | PWM: 1335/4095 | Derated: 0
   Pinky  | Torque: 1.96 Nm | Current: 1.63 A | PWM: 1002/4095 | Derated: 0
+```
+
+### `22_` & `23_` Output (RISC-V RV64GC BSP Footprint & Register Verification)
+```text
+   text	   data	    bss	    dec	    hex	filename
+  19700	      0	   7549	  27249	   6a71	riscv_bsp.o
+
+=== RISC-V RV64GC Bare-Metal BSP Verification Suite ===
+
+[PASS] Test 1: RISC-V CLINT 1 kHz timer armed (mtime=50000 -> mtimecmp=60000)
+[PASS] Test 2: RISC-V PWM0/PWM1 12-bit center-aligned PWM (PWMCMP0=4095) active
+[PASS] Test 3: PLIC (IRQ1=sEMG, IRQ2=Tactile) & Double-Buffer DMAs active
+[PASS] Test 4: PLIC DMA ISRs executed fence iorw & copied 32-Ch EMG + 48-Ch Tactile
+[PASS] Test 5: CLINT 1 kHz ISR stepped mtimecmp=70000, PWMCMP2=307/4095 & Haptic HIGH
 ```
 
