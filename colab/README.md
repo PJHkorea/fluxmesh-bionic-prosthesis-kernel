@@ -117,7 +117,7 @@ This directory contains **20 sequential notebook cells (`01_` through `20_`)** t
 ```text
 [48-CH HAND PASS] Nodes=48 | MaxTangentOrthoErr=2.78e-17
 ```
-### 17_multi_finger_hand_port.py Output (5-Finger 48-Ch SIL & Size)
+### `17_multi_finger_hand_port.py` Output (5-Finger 48-Ch SIL & Size)
 
 ```text
 === [Tick 120ms: Delayed Thumbing Active (Thumb Held)] ===
@@ -134,7 +134,7 @@ This directory contains **20 sequential notebook cells (`01_` through `20_`)** t
   18534       0    6885   25419    634b hand_rv64.o
 ```
 
-### 19_test_stm32h7_bsp.py Output (STM32H7 Bare-Metal BSP Verification)
+### `19_test_stm32h7_bsp.py` Output (STM32H7 Bare-Metal BSP Verification)
 
 ```text
 === STM32H7 Bare-Metal BSP Verification Suite ===
@@ -155,7 +155,7 @@ This directory contains **20 sequential notebook cells (`01_` through `20_`)** t
 [SELF-TEST] PASSED: Patient sEMG ROM compiled and verified against C intent mapper.
 ```
 
-### `21_verify_patient_rom_e2e.py`
+### `21_verify_patient_rom_e2e.py` Output
 ```text
 [SUCCESS] Generated 'emg_patient_rom.h' (const EmgCalibrationROM patient_emg_rom_table).
 === [Tick 120ms: Delayed Thumbing Active (Thumb Held)] ===
