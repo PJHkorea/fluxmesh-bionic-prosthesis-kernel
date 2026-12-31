@@ -1,14 +1,15 @@
 # Google Colab Step-by-Step Verification Track
 
-This directory contains **19 sequential notebook cells (`01_` through `19_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, and STM32H7 bare-metal BSP register tests on a standard Google Colab CPU runtime.
+This directory contains **20 sequential notebook cells (`01_` through `20_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 bare-metal BSP register tests, and patient sEMG calibration ROM generation on a standard Google Colab CPU runtime.
 
 ## How to Run
 
 1. **Select CPU Runtime:** Open a new Google Colab notebook (`Runtime > Change runtime type > CPU`). No GPU is required.
-2. **Paste Cells in Order (`01_` → `19_`):** Copy each file into its own code cell and run them sequentially.
+2. **Paste Cells in Order (`01_` → `20_`):** Copy each file into its own code cell and run them sequentially.
    * Cells `01_` through `05_`, `08_`, and `10_` emit the core C11 headers into `/content/` via `%%writefile`.
-   * Cells `06_`, `07_`, `09_`, and `11_` through `19_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, and STM32H7 bare-metal BSP (`18_` & `19_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
+   * Cells `06_`, `07_`, `09_`, and `11_` through `20_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), and patient sEMG calibration tool (`20_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
 3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, GCC automatically resolves quoted `#include "..."` headers from the current directory (`/content/`) when uncommenting the build lines at the bottom of the verification cells.
+
 
 
 
@@ -42,6 +43,7 @@ This directory contains **19 sequential notebook cells (`01_` through `19_`)** t
 ### Stage 5: Reference STM32H7 Bare-Metal BSP & Register Verification (`18_` – `19_`)
 * **`18_stm32h7_bsp_port.py`** — Writes the reference STM32H743/H750 bare-metal Board Support Package (`stm32h7_bsp_port.c`) configuring Cortex-M7 FPU Flush-to-Zero (`FZ`/`DN`), 29.3 kHz 5-axis PWM (`TIM1`/`TIM8`), 1 kHz priority-0 timer (`TIM2`), and dual D2-SRAM circular DMAs (`SPI1`/`SPI2`) with L1 `DCache` invalidation.
 * **`19_test_stm32h7_bsp.py`** — Writes and runs the 5-part mock CMSIS hardware register, DMA double-buffer handoff, and 1 kHz ISR verification harness (`test_stm32h7_bsp.c`).
+* **`20_calib_capture.py`** — Writes and self-tests the 32-channel patient sEMG calibration ROM compiler (`calib_capture.py`), generating a static `const EmgCalibrationROM` header and verifying Mode 0–3 decoding with electrode fault tolerance.
 
 
 ## Reference Terminal Outputs
@@ -144,3 +146,11 @@ This directory contains **19 sequential notebook cells (`01_` through `19_`)** t
 [PASS] Test 5: TIM2 1 kHz ISR drove TIM1->CCR2=307/4095 & Haptic Pin HIGH
 ```
 
+### `20_calib_capture.py` Output (Patient sEMG Calibration Self-Test)
+
+```text
+[SELF-TEST] Simulating 32-Ch Patient sEMG Calibration & C Kernel Verification...
+[SUCCESS] Generated '/tmp/tmpqao5ttaw/test_patient_rom.h' (const EmgCalibrationROM patient_emg_rom_table).
+[C-VERIFY] Rest->Mode0 | Fist->Mode1 | Pinch(31/32ch)->Mode2 | Tripod->Mode3
+[SELF-TEST] PASSED: Patient sEMG ROM compiled and verified against C intent mapper.
+```
