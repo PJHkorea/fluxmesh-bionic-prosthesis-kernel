@@ -1,4 +1,4 @@
-/* %%writefile fluxmesh_emg_dsp_frontend.h  */
+/* %%writefile fluxmesh_emg_dsp_frontend.h */
 
 /**
  * @file fluxmesh_emg_dsp_frontend.h
