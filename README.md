@@ -271,9 +271,11 @@ See **[tools/README.md](tools/README.md)** and **[tools/verify_48ch.c](tools/ver
 
 ---
 
+
 ### Documentation & Hardware Integration
 
-* **Mathematical Foundations (`docs/DERIVATION.md`):** Full algebraic derivations, numerical stability bounds, Padé [1/2] impulse gating, and 3D vector orthogonality proofs.
-* **Recommended Hardware BOM (`docs/HARDWARE_BOM.md`):** Reference hardware architecture (STM32H7 / RISC-V MCU, 100:1 backdrivable planetary coreless DC actuators, Intan RHD2132 32-Ch sEMG AFE, 48-Ch 3D tactile sensors) and bare-metal porting checklist.
+* **Mathematical Foundations ([`docs/DERIVATION.md`](docs/DERIVATION.md)):** Full algebraic derivations, numerical stability bounds, Padé [1/2] impulse gating, and 3D vector orthogonality proofs.
+* **Recommended Hardware BOM ([`docs/HARDWARE_BOM.md`](docs/HARDWARE_BOM.md)):** Reference hardware architecture (STM32H7 / RISC-V MCU, 100:1 backdrivable planetary coreless DC actuators, Intan RHD2132 32-Ch sEMG AFE, 48-Ch 3D tactile sensors) and bare-metal porting checklist.
+
 
 
