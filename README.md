@@ -69,8 +69,11 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── prosthesis_mcu_port.c          # Zero-RTOS ARM Cortex-M / RISC-V firmware template
 │
 └── tools/                             # Offline ROM Compilers & Utilities
+    ├── README.md                      # 48-Ch anatomical hand layout & cutoff guide
     ├── generate_topo_rom.py           # CSV/URDF 3D sensor mesh -> const C ROM header compiler
-    └── bionic_hand_5finger_48ch.csv   # 5-finger (48-Ch) anatomical prosthesis 3D sensor layout
+    ├── bionic_hand_5finger_48ch.csv   # 5-finger (48-Ch) anatomical prosthesis 3D sensor layout
+    └── verify_48ch.c                  # 48-Ch C kernel tangent orthogonality verification
+
 
 
 ```
@@ -197,6 +200,7 @@ python3 tools/generate_topo_rom.py --urdf prosthesis_hand.urdf --link-filter tac
 python3 tools/generate_topo_rom.py --csv tools/bionic_hand_5finger_48ch.csv --cutoff 12.0 --prefix bionic_hand_rom --out bionic_hand_rom.h
 
 ```
+See **[tools/README.md](tools/README.md)** and **[tools/verify_48ch.c](tools/verify_48ch.c)** for the 48-channel anatomical sensor map and inter-digit isolation details.
 
 
 ---
