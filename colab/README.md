@@ -1,13 +1,13 @@
 # Google Colab Step-by-Step Verification Track
 
-This directory contains **23 sequential notebook cells (`01_` through `23_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 & RISC-V bare-metal BSP register tests, and end-to-end patient sEMG calibration ROM integration on a standard Google Colab CPU runtime.
+This directory contains **24 sequential notebook cells (`01_` through `24_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 & RISC-V bare-metal BSP register tests, end-to-end patient sEMG calibration ROM integration, and the optional charge-balanced biphasic TENS neuro-feedback extension on a standard Google Colab CPU runtime.
 
 ## How to Run
 
 1. **Select CPU Runtime:** Open a new Google Colab notebook (`Runtime > Change runtime type > CPU`). No GPU is required.
-2. **Paste Cells in Order (`01_` → `23_`):** Copy each file into its own code cell and run them sequentially.
+2. **Paste Cells in Order (`01_` → `24_`):** Copy each file into its own code cell and run them sequentially.
    * Cells `01_` through `05_`, `08_`, and `10_` emit the core C11 headers into `/content/` via `%%writefile`.
-   * Cells `06_`, `07_`, `09_`, and `11_` through `23_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), patient sEMG calibration tool (`20_` & `21_`), and RISC-V RV64GC bare-metal BSP (`22_` & `23_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
+   * Cells `06_`, `07_`, `09_`, and `11_` through `24_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), patient sEMG calibration tool (`20_` & `21_`), RISC-V RV64GC bare-metal BSP (`22_` & `23_`), and the optional charge-balanced biphasic TENS sensory feedback extension (`24_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
 3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, GCC automatically resolves quoted `#include "..."` headers from the current directory (`/content/`) when uncommenting the build lines at the bottom of the verification cells.
 
 
@@ -42,13 +42,17 @@ This directory contains **23 sequential notebook cells (`01_` through `23_`)** t
 * **`16_verify_48ch.py`** — Compiles and runs the 48-channel C kernel orthogonality verification (`MaxTangentOrthoErr`).
 * **`17_multi_finger_hand_port.py`** — Writes and runs the full-stack 5-finger (48-Ch) anatomical prosthesis port (`multi_finger_hand_port.c`) with Delayed Thumbing, 50 ms non-blocking haptics, and ARM/RISC-V 5-axis size checks (`~24.3 KB`).
 
-### Stage 5: Reference STM32H7 Bare-Metal BSP & Register Verification (`18_` – `19_`)
+### Stage 5: Reference STM32H7 Bare-Metal BSP & Register Verification (`18_` – `23_`)
 * **`18_stm32h7_bsp_port.py`** — Writes the reference STM32H743/H750 bare-metal Board Support Package (`stm32h7_bsp_port.c`) configuring Cortex-M7 FPU Flush-to-Zero (`FZ`/`DN`), 29.3 kHz 5-axis PWM (`TIM1`/`TIM8`), 1 kHz priority-0 timer (`TIM2`), and dual D2-SRAM circular DMAs (`SPI1`/`SPI2`) with L1 `DCache` invalidation.
 * **`19_test_stm32h7_bsp.py`** — Writes and runs the 5-part mock CMSIS hardware register, DMA double-buffer handoff, and 1 kHz ISR verification harness (`test_stm32h7_bsp.c`).
 * **`20_calib_capture.py`** — Writes and self-tests the 32-channel patient sEMG calibration ROM compiler (`calib_capture.py`), generating a static `const EmgCalibrationROM` header and verifying Mode 0–3 decoding with electrode fault tolerance.
 * **`21_verify_patient_rom_e2e.py`** — Runs an end-to-end verification compiling a simulated patient's 32-Ch sEMG CSV into `emg_patient_rom.h` and executing the 5-finger hand port with `-DUSE_PATIENT_EMG_ROM`.
 - **`22_riscv_bsp_port.py`** — Writes the reference RISC-V RV64GC bare-metal Board Support Package (`riscv_bsp_port.c`) configuring FPU activation (`mstatus.FS`), 12-bit 5-axis PWM (`PWM0`/`PWM1`), drift-free 1 kHz CLINT timer (`mtimecmp`), and PLIC DMA routing with `fence iorw, iorw` (`~26.6 KB`).
 - **`23_test_riscv_bsp.py`** — Writes and runs the 5-part mock MMIO register, PLIC handshake, and 1 kHz CLINT timer verification harness (`test_riscv_bsp.c`).
+
+### Stage 6: Optional Bidirectional Neuroprosthesis Extension (`24_`)
+
+* **`24_sensory_feedback_port.py`** — Writes and runs the standalone charge-balanced biphasic TENS sensory feedback safety interlock (`sensory_feedback_port.c`), verifying symmetric `+I / 0 / -I` waveform balance (`0.000000 uC` net DC charge), 15.0 mA / 50 Hz clamping, sEMG crosstalk blanking flags, and permanent `> 2.0 uC` charge-drift / `NaN` lockout.
 
 
 ## Reference Terminal Outputs
@@ -187,3 +191,12 @@ This directory contains **23 sequential notebook cells (`01_` through `23_`)** t
 [PASS] Test 5: CLINT 1 kHz ISR stepped mtimecmp=70000, PWMCMP2=307/4095 & Haptic HIGH
 ```
 
+### `24_sensory_feedback_port.py` Output (Charge-Balanced TENS Interlock)
+```text
+=== FluxMesh Charge-Balanced TENS Sensory Feedback Verification ===
+
+[PASS] Test 1: Sub-threshold contact (3.0 < 8.0) gated -> 0.00 mA
+[PASS] Test 2: Biphasic pulse (+8.25 / 0 / -8.25 mA) -> Net DC Charge: 0.000000 uC
+[PASS] Test 3: Over-pressure clamped to 15.0 mA & High-slip modulated to 50 Hz (20 ms)
+[PASS] Test 4: DC Charge Drift Fuse (>2.0 uC) & NaN fault latched permanent 0.00 mA E-Stop
+```
