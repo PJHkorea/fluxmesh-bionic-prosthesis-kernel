@@ -147,7 +147,7 @@ fluxmesh-bionic-prosthesis-kernel/
 ### examples/prosthesis_mcu_port.c
 *Host Software-in-the-Loop (SIL) verification (`-DHOST_SIL_TEST`):*
 ```text
-[SIL PASS] Final OutTorque: 0.76 Nm | SlipScore: 0.0000
+[SIL PASS] Final OutTorque: 2.66 Nm | SlipScore: 0.0000
 ```
 
 ---
@@ -164,9 +164,9 @@ fluxmesh-bionic-prosthesis-kernel/
 !arm-none-eabi-size prosth_m7.o && riscv64-unknown-elf-size prosth_rv64.o
 
    text	   data	    bss	    dec	    hex	filename
-   8596	      0	   2536	  11132	   2b7c	prosth_m7.o
+   9008	      0	   3432	  12440	   3098	prosth_m7.o
    text	   data	    bss	    dec	    hex	filename
-   8968	      0	   2537	  11505	   2cf1	prosth_rv64.o
+   9438	      0	   3433	  12871	   3247	prosth_rv64.o
    
 ```
 *Bare-metal static memory footprint (`arm-none-eabi-gcc` / `riscv64-unknown-elf-gcc -O3`):*
