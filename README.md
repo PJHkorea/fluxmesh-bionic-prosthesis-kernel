@@ -209,13 +209,13 @@ See **[tools/README.md](tools/README.md)** and **[tools/verify_48ch.c](tools/ver
 
 > **Warning:** Compile with `-O2` or `-O3`. **Never use `-ffast-math` or `-Ofast`**, as they violate IEEE-754 `NaN` semantics and strip branchless sensor fault guards (`v == v`).
 
-# 1. End-to-End Prosthesis Simulation Demo
+ 1. End-to-End Prosthesis Simulation Demo
 gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/bionic_prosthesis_e2e_demo.c -lm -o e2e_demo && ./e2e_demo
 
-# 2. Adversarial Fault-Injection & WCET Stress Suite
+ 2. Adversarial Fault-Injection & WCET Stress Suite
 gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/safety_stress_test.c -lm -o stress_test && ./stress_test
 
-# 3. Bare-Metal MCU Firmware Porting Template (Host SIL Verification)
+ 3. Bare-Metal MCU Firmware Porting Template (Host SIL Verification)
 gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil
 
 ---
