@@ -1,4 +1,4 @@
-/* %%writefile prosthesis_mcu_port.c  */
+/* %%writefile prosthesis_mcu_port.c */
 
 /**
  * @file prosthesis_mcu_port.c
@@ -186,3 +186,19 @@ int main(void) {
  * 3. RISC-V RV64GC (Double-Precision FPU):
  *    riscv64-unknown-elf-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending -march=rv64gc -mabi=lp64d -c examples/prosthesis_mcu_port.c -o prosth_rv64.o
  * ============================================================================ */
+
+
+
+ /* colab test
+!gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil
+
+
+!apt-get update -qq && apt-get install -y -qq gcc-arm-none-eabi gcc-riscv64-unknown-elf
+
+!arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending \
+  -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c prosthesis_mcu_port.c -o prosth_m7.o
+
+!riscv64-unknown-elf-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending \
+  -march=rv64gc -mabi=lp64d -c prosthesis_mcu_port.c -o prosth_rv64.o
+
+!arm-none-eabi-size prosth_m7.o && riscv64-unknown-elf-size prosth_rv64.o */
