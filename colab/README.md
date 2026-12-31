@@ -154,3 +154,16 @@ This directory contains **20 sequential notebook cells (`01_` through `20_`)** t
 [C-VERIFY] Rest->Mode0 | Fist->Mode1 | Pinch(31/32ch)->Mode2 | Tripod->Mode3
 [SELF-TEST] PASSED: Patient sEMG ROM compiled and verified against C intent mapper.
 ```
+
+### `21_verify_patient_rom_e2e.py`
+```text
+[SUCCESS] Generated 'emg_patient_rom.h' (const EmgCalibrationROM patient_emg_rom_table).
+=== [Tick 120ms: Delayed Thumbing Active (Thumb Held)] ===
+  Thumb: 0.00 Nm (0.00 A) | Index: 2.50 Nm (2.08 A)
+=== [Tick 250ms: 5-FINGER 48-CH SIL PASS] HapticPin:1 (Rem:47ms) ===
+  Thumb  | Torque: 4.08 Nm | Current: 3.40 A | PWM: 2086/4095 | Derated: 0
+  Index  | Torque: 3.26 Nm | Current: 2.72 A | PWM: 1669/4095 | Derated: 0
+  Middle | Torque: 3.26 Nm | Current: 2.72 A | PWM: 1669/4095 | Derated: 0
+  Ring   | Torque: 2.61 Nm | Current: 2.17 A | PWM: 1335/4095 | Derated: 0
+  Pinky  | Torque: 1.96 Nm | Current: 1.63 A | PWM: 1002/4095 | Derated: 0
+```
