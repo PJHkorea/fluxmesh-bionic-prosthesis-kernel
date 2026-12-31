@@ -1,14 +1,15 @@
 # Google Colab Step-by-Step Verification Track
 
-This directory contains **20 sequential notebook cells (`01_` through `20_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 bare-metal BSP register tests, and patient sEMG calibration ROM generation on a standard Google Colab CPU runtime.
+This directory contains **21 sequential notebook cells (`01_` through `21_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 bare-metal BSP register tests, and end-to-end patient sEMG calibration ROM integration on a standard Google Colab CPU runtime.
 
 ## How to Run
 
 1. **Select CPU Runtime:** Open a new Google Colab notebook (`Runtime > Change runtime type > CPU`). No GPU is required.
-2. **Paste Cells in Order (`01_` → `20_`):** Copy each file into its own code cell and run them sequentially.
+2. **Paste Cells in Order (`01_` → `21_`):** Copy each file into its own code cell and run them sequentially.
    * Cells `01_` through `05_`, `08_`, and `10_` emit the core C11 headers into `/content/` via `%%writefile`.
-   * Cells `06_`, `07_`, `09_`, and `11_` through `20_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), and patient sEMG calibration tool (`20_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
+   * Cells `06_`, `07_`, `09_`, and `11_` through `21_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), patient sEMG calibration tool (`20_`), and end-to-end patient ROM verification (`21_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
 3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, GCC automatically resolves quoted `#include "..."` headers from the current directory (`/content/`) when uncommenting the build lines at the bottom of the verification cells.
+
 
 
 
@@ -44,6 +45,7 @@ This directory contains **20 sequential notebook cells (`01_` through `20_`)** t
 * **`18_stm32h7_bsp_port.py`** — Writes the reference STM32H743/H750 bare-metal Board Support Package (`stm32h7_bsp_port.c`) configuring Cortex-M7 FPU Flush-to-Zero (`FZ`/`DN`), 29.3 kHz 5-axis PWM (`TIM1`/`TIM8`), 1 kHz priority-0 timer (`TIM2`), and dual D2-SRAM circular DMAs (`SPI1`/`SPI2`) with L1 `DCache` invalidation.
 * **`19_test_stm32h7_bsp.py`** — Writes and runs the 5-part mock CMSIS hardware register, DMA double-buffer handoff, and 1 kHz ISR verification harness (`test_stm32h7_bsp.c`).
 * **`20_calib_capture.py`** — Writes and self-tests the 32-channel patient sEMG calibration ROM compiler (`calib_capture.py`), generating a static `const EmgCalibrationROM` header and verifying Mode 0–3 decoding with electrode fault tolerance.
+* **`21_verify_patient_rom_e2e.py`** — Runs an end-to-end verification compiling a simulated patient's 32-Ch sEMG CSV into `emg_patient_rom.h` and executing the 5-finger hand port with `-DUSE_PATIENT_EMG_ROM`.
 
 
 ## Reference Terminal Outputs
@@ -155,7 +157,7 @@ This directory contains **20 sequential notebook cells (`01_` through `20_`)** t
 [SELF-TEST] PASSED: Patient sEMG ROM compiled and verified against C intent mapper.
 ```
 
-### `21_verify_patient_rom_e2e.py` Output
+### `21_verify_patient_rom_e2e.py` Output (End-to-End Patient ROM -> 5-Finger Hand Port)
 ```text
 [SUCCESS] Generated 'emg_patient_rom.h' (const EmgCalibrationROM patient_emg_rom_table).
 === [Tick 120ms: Delayed Thumbing Active (Thumb Held)] ===
@@ -167,3 +169,4 @@ This directory contains **20 sequential notebook cells (`01_` through `20_`)** t
   Ring   | Torque: 2.61 Nm | Current: 2.17 A | PWM: 1335/4095 | Derated: 0
   Pinky  | Torque: 1.96 Nm | Current: 1.63 A | PWM: 1002/4095 | Derated: 0
 ```
+
