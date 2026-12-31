@@ -39,8 +39,13 @@ static inline uint32_t PROSTH_CYC_NOW(void) { uint32_t c; __asm volatile ("rdcyc
 
 
 
+
 /* Static zero-heap state & DMA double buffers */
+#ifdef HOST_SIL_TEST
+static MeshTopo3D_ROM prosth_rom[PROSTH_TACT_CH] = {0};
+#else
 static const MeshTopo3D_ROM prosth_rom[PROSTH_TACT_CH] = {0};
+#endif
 static TactileCell32 g_tact_cells[PROSTH_TACT_CH];
 static MeshNode3D_64 g_tact_nodes[PROSTH_TACT_CH];
 static float g_tact_l1[PROSTH_TACT_CH];
@@ -95,12 +100,17 @@ void prosth_emg_bg_step(void) {
     fluxmesh_intent_bridge_publish(&tx);
 }
 
+
 #ifdef HOST_SIL_TEST
 #include <stdio.h>
 int main(void) {
     for (uint16_t i = 0u; i < PROSTH_TACT_CH; ++i) {
         fluxmesh_3d_cell_init(&g_tact_cells[i]);
         fluxmesh_3d_node_init(&g_tact_nodes[i]);
+        prosth_rom[i].ny = 1.0;
+        prosth_rom[i].px = (double)i * 0.005;
+        for (uint16_t k = 0u; k < FLUXMESH_3D_MAX_NEIGHBORS; ++k) prosth_rom[i].nbr_idx[k] = FLUXMESH_3D_INVALID_IDX;
+        if (i + 1u < PROSTH_TACT_CH) { prosth_rom[i].nbr_idx[0] = i + 1u; prosth_rom[i].inv_d2[0] = 40000.0; prosth_rom[i].ux[0] = 1.0; }
     }
     for (uint16_t i = 0u; i < PROSTH_EMG_CH; ++i) {
         fluxmesh_cell32_init(&g_emg_cells[i]);
@@ -108,6 +118,7 @@ int main(void) {
         g_emg_rom.inv_span[i] = 0.05f;
         g_emg_rom.synergy_w[1][i] = (i < 16u) ? (1.0f / 16.0f) : 0.0f;
     }
+
     g_emg_rom.max_torque_nm = (float)PROSTH_TORQUE_CAP;
     g_emg_rom.deadzone = 0.15f;
     fluxmesh_slip_ctrl_init(&g_slip_ctrl, PROSTH_TORQUE_CAP);
@@ -128,6 +139,7 @@ int main(void) {
     return 0;
 }
 #else
+
 int main(void) {
 #if defined(__arm__) || defined(__thumb__)
     (*(volatile uint32_t *)0xE000EDFCu) |= (1u << 24); /* DEMCR TRCENA */
@@ -163,6 +175,7 @@ int main(void) {
  * 3. RISC-V RV64GC (Double-Precision FPU):
  *    riscv64-unknown-elf-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending -march=rv64gc -mabi=lp64d -c examples/prosthesis_mcu_port.c -o prosth_rv64.o
  * ============================================================================ */
+
 
 
                                  
