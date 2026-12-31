@@ -5,7 +5,7 @@
  * @brief Bare-metal, zero-allocation sEMG analog front-end DSP pipeline (1 kHz Fs).
  * @details Converts raw AC microvolt sEMG samples into clean, envelope-rectified
  *          signals ready for Layer-1 FluxMesh (fluxmesh_cell32_process).
- *          Pipeline: NaN/Rail Guard -> 60Hz Notch -> 20-450Hz Bandpass -> MAV Envelope.
+ *          Pipeline: NaN/Rail Guard -> 60Hz Notch -> 30-450Hz Bandpass -> MAV Envelope.
  * @warning Compile with -O2 or -O3. Never use -ffast-math or -Ofast.
  * @license GNU GPLv3
  */
@@ -24,7 +24,7 @@
 #define EMG_DSP_UV_TO_KERNEL_SCALE  0.02f  /* Maps 1000 uV MVC -> 20.0f optimal Padé range */
 
 /**
- * @struct EmgBiquadSection
+ * @struct EmgBiquadState
  * @brief Direct Form II Transposed 2nd-order IIR biquad state (numerically superior in FP32).
  */
 typedef struct {
@@ -47,7 +47,7 @@ typedef struct {
  */
 typedef struct {
     EmgBiquadState notch_60hz;
-    EmgBiquadState hpf_20hz;
+    EmgBiquadState hpf_30hz;
     EmgBiquadState lpf_450hz;
     float          mav_env;
 } EmgChannelDspState;
@@ -93,7 +93,7 @@ static const EmgBiquadCoeffs EMG_COEFF_LPF_450HZ = {
  */
 static inline void fluxmesh_emg_dsp_init(EmgChannelDspState* const st) {
     st->notch_60hz.z1 = 0.0f; st->notch_60hz.z2 = 0.0f;
-    st->hpf_20hz.z1   = 0.0f; st->hpf_20hz.z2   = 0.0f;
+    st->hpf_30hz.z1   = 0.0f; st->hpf_30hz.z2   = 0.0f;
     st->lpf_450hz.z1  = 0.0f; st->lpf_450hz.z2  = 0.0f;
     st->mav_env       = 0.0f;
 }
@@ -132,8 +132,8 @@ static inline float fluxmesh_emg_dsp_step(
     /* 1. 60 Hz Powerline Interference Rejection */
     float sig = emg_biquad_df2t_step(&st->notch_60hz, &EMG_COEFF_NOTCH_60HZ, raw_uv);
 
-    /* 2. 20 Hz - 450 Hz Bandpass Conditioning */
-    sig = emg_biquad_df2t_step(&st->hpf_20hz, &EMG_COEFF_HPF_30HZ, sig);
+    /* 2. 30 Hz - 450 Hz Bandpass Conditioning */
+    sig = emg_biquad_df2t_step(&st->hpf_30hz, &EMG_COEFF_HPF_30HZ, sig);
     sig = emg_biquad_df2t_step(&st->lpf_450hz, &EMG_COEFF_LPF_450HZ, sig);
 
     /* 3. Full-wave Rectification & Exponential MAV Envelope Smoothing */
