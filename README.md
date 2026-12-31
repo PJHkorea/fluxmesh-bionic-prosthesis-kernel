@@ -69,7 +69,9 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── prosthesis_mcu_port.c          # Zero-RTOS ARM Cortex-M / RISC-V firmware template
 │
 └── tools/                             # Offline ROM Compilers & Utilities
-    └── generate_topo_rom.py           # CSV/URDF 3D sensor mesh -> const C ROM header compiler
+    ├── generate_topo_rom.py           # CSV/URDF 3D sensor mesh -> const C ROM header compiler
+    └── bionic_hand_5finger_48ch.csv   # 5-finger (48-Ch) anatomical prosthesis 3D sensor layout
+
 
 ```
 
@@ -184,6 +186,10 @@ python3 tools/generate_topo_rom.py --csv finger_sensors.csv --out finger_rom.h
 
 # 3) Multi-finger prosthesis ROM (use --cutoff to prevent cross-finger neighbor linking)
 python3 tools/generate_topo_rom.py --urdf prosthesis_hand.urdf --link-filter tactile --cutoff 12.0 --out hand_rom.h
+
+# 4) Compile included 5-finger (48-Ch) anatomical prosthesis sample (--cutoff 12.0 isolates fingers)
+python3 tools/generate_topo_rom.py --csv tools/bionic_hand_5finger_48ch.csv --cutoff 12.0 --prefix bionic_hand_rom --out bionic_hand_rom.h
+
 ```
 
 
