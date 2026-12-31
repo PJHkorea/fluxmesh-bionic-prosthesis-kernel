@@ -1,6 +1,7 @@
 # Mathematical Derivation & Numerical Stability Analysis
 
-This document details the mathematical foundations behind the **Physical AI Tactile Spinal Kernel** (`fluxmesh_3d_core.h` and `fluxmesh_slip_torque.h`), explaining how heavy matrix operations, partial differential equations (PDEs), and transcendental functions are reduced into deterministic, branchless scalar arithmetic.
+This document details the mathematical foundations behind the **FluxMesh Bionic Prosthesis Kernel** (`fluxmesh_emg_intent_mapper.h`, `fluxmesh_intent_bridge.h`, `fluxmesh_3d_core.h`, and `fluxmesh_slip_torque.h`), explaining how multi-channel neuromuscular intent projection, lock-free domain isolation, partial differential equations (PDEs), and transcendental functions are reduced into deterministic, branchless scalar arithmetic.
+
 
 ---
 
