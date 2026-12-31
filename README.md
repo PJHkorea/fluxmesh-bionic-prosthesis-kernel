@@ -170,7 +170,11 @@ fluxmesh-bionic-prosthesis-kernel/
 | **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | `8,952 B` | `0 B` | `2,537 B` | **`11,489 B`** (~11.2 KB) |
 
 
+### tools/verify_48ch.c
 
+```text
+[48-CH HAND PASS] Nodes=48 | MaxTangentOrthoErr=2.78e-17
+```
 ---
 
 ### tools/generate_topo_rom.py
