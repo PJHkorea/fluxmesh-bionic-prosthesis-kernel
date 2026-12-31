@@ -88,9 +88,9 @@ This directory contains **16 sequential notebook cells (`01_` through `16_`)** t
 
 ```text
    text	   data	    bss	    dec	    hex	filename
-   9736	      0	   3504	  13240	   33b8	prosth_m7.o
+   9780	      0	   3504	  13284	   33e4	prosth_m7.o
    text	   data	    bss	    dec	    hex	filename
-  10080	      0	   3509	  13589	   3515	prosth_rv64.o
+  10104	      0	   3509	  13613	   352d	prosth_rv64.o
 ```
 
 ### `15_` & `16_` Output (48-Ch ROM Compilation & Orthogonality Check)
