@@ -248,22 +248,22 @@ See **[tools/README.md](tools/README.md)** and **[tools/verify_48ch.c](tools/ver
 > **Warning:** Compile with `-O2` or `-O3`. **Never use `-ffast-math` or `-Ofast`**, as they violate IEEE-754 `NaN` semantics and strip branchless sensor fault guards (`v == v`).
 
  1. End-to-End Prosthesis Simulation Demo
-gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/bionic_prosthesis_e2e_demo.c -lm -o e2e_demo && ./e2e_demo
+`gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/bionic_prosthesis_e2e_demo.c -lm -o e2e_demo && ./e2e_demo`
 
  2. Adversarial Fault-Injection & WCET Stress Suite
-gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/safety_stress_test.c -lm -o stress_test && ./stress_test
+`gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/safety_stress_test.c -lm -o stress_test && ./stress_test`
 
  3. Bare-Metal MCU Firmware Porting Template (Host SIL Verification)
-gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil
+`gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil`
 
  4. sEMG Analog Front-End DSP Unit Test
-gcc -O3 -std=c11 -Wall -Wextra -Iascending examples/test_emg_dsp.c -lm -o test_emg_dsp && ./test_emg_dsp
+`gcc -O3 -std=c11 -Wall -Wextra -Iascending examples/test_emg_dsp.c -lm -o test_emg_dsp && ./test_emg_dsp`
 
  5. Actuator Drivetrain & I2t Thermal Protection Unit Test
-gcc -O3 -std=c11 -Wall -Wextra -Idescending examples/test_actuator_driver.c -lm -o test_act && ./test_act
+`gcc -O3 -std=c11 -Wall -Wextra -Idescending examples/test_actuator_driver.c -lm -o test_act && ./test_act`
 
  6. 5-Finger (48-Ch) Anatomical Hand Port (Host SIL Verification)
-gcc -O3 -std=c11 -Wall -Wextra -I. -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/multi_finger_hand_port.c -lm -o hand_sil && ./hand_sil
+`gcc -O3 -std=c11 -Wall -Wextra -I. -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/multi_finger_hand_port.c -lm -o hand_sil && ./hand_sil`
 
 ---
 
