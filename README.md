@@ -260,6 +260,20 @@ fluxmesh-bionic-prosthesis-kernel/
   Pinky  | Torque: 1.96 Nm | Current: 1.63 A | PWM: 1002/4095 | Derated: 0
 ```
 
+### examples/riscv_bsp_port.c & examples/test_riscv_bsp.c  (RISC-V RV64GC BSP Footprint & Register Verification)
+```text
+   text	   data	    bss	    dec	    hex	filename
+  19700	      0	   7549	  27249	   6a71	riscv_bsp.o
+
+=== RISC-V RV64GC Bare-Metal BSP Verification Suite ===
+
+[PASS] Test 1: RISC-V CLINT 1 kHz timer armed (mtime=50000 -> mtimecmp=60000)
+[PASS] Test 2: RISC-V PWM0/PWM1 12-bit center-aligned PWM (PWMCMP0=4095) active
+[PASS] Test 3: PLIC (IRQ1=sEMG, IRQ2=Tactile) & Double-Buffer DMAs active
+[PASS] Test 4: PLIC DMA ISRs executed fence iorw & copied 32-Ch EMG + 48-Ch Tactile
+[PASS] Test 5: CLINT 1 kHz ISR stepped mtimecmp=70000, PWMCMP2=307/4095 & Haptic HIGH
+```
+
 ---
 
 ### `tools/generate_topo_rom.py`
