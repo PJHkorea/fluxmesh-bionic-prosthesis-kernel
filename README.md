@@ -87,7 +87,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 19 sequential notebook cells (01_ through 21_)
+    └── README.md                      # 19 sequential notebook cells (01_ through 23_)
 
 
 
