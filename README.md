@@ -157,8 +157,9 @@ fluxmesh-bionic-prosthesis-kernel/
 [SIL PASS] Torque: 2.66 Nm | Current: 2.22 A | PWM: 1361/4095 | Derated: 0
 
    text    data     bss     dec     hex filename
-   9736       0    3504   13240    33b8 prosth_m7.o
-  10080       0    3509   13589    3515 prosth_rv64.o
+   9780       0    3504   13284    33e4 prosth_m7.o
+  10104       0    3509   13613    352d prosth_rv64.o
+
 ```
 
 | Target Architecture | Flash (`.text` + `.rodata`) | Initialized (`.data`) | Static SRAM (`.bss`) | Total Footprint |
