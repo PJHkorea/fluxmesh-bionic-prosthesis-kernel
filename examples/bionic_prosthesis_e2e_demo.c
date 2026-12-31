@@ -1,4 +1,4 @@
-/* %%writefile bionic_prosthesis_e2e_demo.c */
+/* %%writefile bionic_prosthesis_e2e_demo.c*/
 /**
  * @file bionic_prosthesis_e2e_demo.c
  * @brief End-to-end bare-metal simulation harness for FluxMesh Bionic Prosthesis Kernel.
@@ -41,8 +41,11 @@ static double run_prosthesis_step(
     float clean_tact[TACT_CH];
     for (uint16_t i = 0; i < n_sens; ++i) {
         clean_tact[i] = fluxmesh_3d_cell_step(&tact_cells[i], raw_tact[i], 0.9921f, 0.1253f);
+    }
+    for (uint16_t i = 0; i < n_sens; ++i) {
         vecs[i] = fluxmesh_3d_core_step(&nodes[i], &topo[i], clean_tact, n_sens);
     }
+
 
     /* Inhibit residual ratchet torque immediately upon Mode 0 (Rest/Open) or CRC8 failure */
     if (!fluxmesh_intent_bridge_consume(out_intent, out_seq) || out_intent->active_mode == 0U) {
