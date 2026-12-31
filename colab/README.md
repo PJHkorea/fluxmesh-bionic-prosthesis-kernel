@@ -1,14 +1,14 @@
 # Google Colab Step-by-Step Verification Track
 
-This directory contains **12 sequential notebook cells (`01_` through `12_`)** to reproduce all kernel simulations, safety stress tests, MCU cross-compilations, and 48-channel anatomical ROM checks on a standard Google Colab CPU runtime.
+This directory contains **16 sequential notebook cells (`01_` through `16_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, and 48-channel anatomical ROM verifications on a standard Google Colab CPU runtime.
 
 ## How to Run
 
 1. **Select CPU Runtime:** Open a new Google Colab notebook (`Runtime > Change runtime type > CPU`). No GPU is required.
-2. **Paste Cells in Order (`01_` → `12_`):** Copy each file into its own code cell and run them sequentially.
-   * Cells `01_` through `05_` emit the core C11 headers into `/content/` via `%%writefile`.
-   * Cells `06_` through `12_` write the test harnesses, topology compiler, and sensor layout, and include commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
-3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, remove folder prefixes from `#include` or `-I` flags (e.g., use `-I.` instead of `-Iascending -Ibridge -Idescending`) when uncommenting the build lines at the bottom of cells `06_`, `07_`, `08_`, and `12_`.
+2. **Paste Cells in Order (`01_` → `16_`):** Copy each file into its own code cell and run them sequentially.
+   * Cells `01_` through `05_`, `08_`, and `10_` emit the core C11 headers into `/content/` via `%%writefile`.
+   * Cells `06_`, `07_`, `09_`, `11_` through `16_` write the test harnesses, topology compiler, and sensor layout, and include commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
+3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, GCC automatically resolves quoted `#include "..."` headers from the current directory (`/content/`) when uncommenting the build lines at the bottom of the verification cells.
 
 ## Sequential Cell Guide
 
@@ -19,16 +19,23 @@ This directory contains **12 sequential notebook cells (`01_` through `12_`)** t
 * **`04_fluxmesh_3d_core.py`** — Writes the branchless 3D curved-surface tangent curl (`n × G`) rerouting solver.
 * **`05_fluxmesh_slip_torque.py`** — Writes the `sqrt()`-free incipient slip detector and asymmetric ratchet torque controller.
 
-### Stage 2: Closed-Loop Simulation & Adversarial Safety (`06_` – `08_`)
+### Stage 2: Closed-Loop Simulation & Adversarial Safety (`06_` – `07_`)
 * **`06_bionic_prosthesis_e2e_demo.py`** — Writes and runs the 5-phase closed-loop simulation covering nominal grasp, slip reflex, sEMG fault compensation, voluntary Mode 0 release, and fail-safe cutoff.
 * **`07_safety_stress_test.py`** — Writes and runs the 5-part fault-injection suite (EMI 1-bit CRC8 rejection, dual-domain cascading `NaN`s, rapid mode chattering, 100k-tick WCET benchmark, and patient gain guards).
-* **`08_prosthesis_mcu_port.py`** — Writes the zero-RTOS MCU firmware template and runs host SIL verification as well as ARM Cortex-M7 / RISC-V footprint checks.
 
-### Stage 3: Offline 3D Topology Compiler & 48-Ch Hand Check (`09_` – `12_`)
-* **`09_generate_topo_rom.py`** — Writes the dependency-free Python 3D topology compiler (`CSV`/`URDF` to static `const` C ROM).
-* **`10_bionic_hand_5finger_48ch.py`** — Writes the 48-channel anatomical 5-finger sensor coordinate and surface normal table (`CSV`).
-* **`11_compile_48ch_rom.py`** — Compiles the 48-channel CSV with `--cutoff 12.0` inter-digit isolation into a static C ROM header.
-* **`12_verify_48ch.py`** — Compiles and runs the 48-channel C kernel orthogonality verification (`MaxTangentOrthoErr`).
+### Stage 3: Analog Front-End DSP & Actuator Thermal Driver (`08_` – `12_`)
+* **`08_fluxmesh_emg_dsp_frontend.py`** — Writes the `1 kHz` DF2T biquad DSP header (`60 Hz` notch, `30–450 Hz` bandpass, scaled MAV envelope, and `NaN`/rail guard).
+* **`09_test_emg_dsp.py`** — Compiles and runs the 4-part sEMG front-end DSP verification (`test_emg_dsp.c`).
+* **`10_fluxmesh_actuator_driver.py`** — Writes the division-free torque-to-current/PWM mapper with slew-rate limiter and $I^2t$ coil burnout derating.
+* **`11_test_actuator_driver.py`** — Compiles and runs the 4-part actuator slew-rate, $I^2t$ stall derating, and Back-EMF PWM test (`test_actuator_driver.c`).
+* **`12_prosthesis_mcu_port.py`** — Writes the full-stack zero-RTOS MCU firmware template and runs host SIL verification as well as ARM Cortex-M7 / RISC-V footprint checks (`~13 KB`).
+
+### Stage 4: Offline 3D Topology Compiler & 48-Ch Hand Check (`13_` – `16_`)
+* **`13_generate_topo_rom.py`** — Writes the dependency-free Python 3D topology compiler (`CSV`/`URDF` to static `const` C ROM).
+* **`14_bionic_hand_5finger_48ch.py`** — Writes the 48-channel anatomical 5-finger sensor coordinate and surface normal table (`CSV`).
+* **`15_compile_48ch_rom.py`** — Compiles the 48-channel CSV with `--cutoff 12.0` inter-digit isolation into a static C ROM header.
+* **`16_verify_48ch.py`** — Compiles and runs the 48-channel C kernel orthogonality verification (`MaxTangentOrthoErr`).
+
 
 ## Reference Terminal Outputs
 
@@ -52,20 +59,41 @@ This directory contains **12 sequential notebook cells (`01_` through `12_`)** t
 [PASS] Test 5: Grasp-mode gain guard verified (Pinch preset safe, NaN rejected, decay < 1.0 clamped)
 ```
 
-### `08_prosthesis_mcu_port.py` Output (SIL & Cross-Compile Size)
+### `09_test_emg_dsp.py` Output
 
 ```text
-[SIL PASS] Final OutTorque: 0.76 Nm | SlipScore: 0.0000
+=== FluxMesh sEMG Analog Front-End DSP Verification ===
+
+[PASS] Test 1: 60 Hz Powerline Hum (500 uV) suppressed -> Output: 0.0070 (Target < 0.25)
+[PASS] Test 2: DC Offset + 5 Hz Motion Artifact suppressed -> Output: 0.2065 (Target < 0.50)
+[PASS] Test 3: 1000 uV MVC Burst (with 60Hz+DC noise) -> Scaled Envelope: 12.97 (Optimal 10..16)
+[PASS] Test 4: NaN/Rail fault isolated (-99.0f) & IIR state recovered cleanly -> 0.0812
+```
+
+### `11_test_actuator_driver.py` Output
+
+```text
+=== FluxMesh Actuator Driver & I2t Thermal Protection Verification ===
+
+[PASS] Test 1: Slew-rate limiter clamped step jump -> Tick 1 Current: 0.50 A (Req: 3.75 A)
+[PASS] Test 2: I2t Thermal Derating active at 1.5s stall -> Throttled Current: 1.55 A (Energy: 14.91 J)
+[PASS] Test 3: Back-EMF Feed-Forward (9.60 V -> 3276/4095 PWM) & Upper Saturation Clamped (4095)
+[PASS] Test 4: NaN immediate E-Stop (0.00 A) & Negative torque ramp-down verified
+```
+### `12_prosthesis_mcu_port.py` Output (SIL & Cross-Compile Size)
+
+```text
+[SIL PASS] Torque: 2.66 Nm | Current: 2.22 A | PWM: 1361/4095 | Derated: 0
 ```
 
 ```text
    text	   data	    bss	    dec	    hex	filename
-   8596	      0	   2536	  11132	   2b7c	prosth_m7.o
+   9736	      0	   3504	  13240	   33b8	prosth_m7.o
    text	   data	    bss	    dec	    hex	filename
-   8968	      0	   2537	  11505	   2cf1	prosth_rv64.o
+  10080	      0	   3509	  13589	   3515	prosth_rv64.o
 ```
 
-### `11_` & `12_` Output (48-Ch ROM Compilation & Orthogonality Check)
+### `15_` & `16_` Output (48-Ch ROM Compilation & Orthogonality Check)
 ```text
 [SELF-TEST] Running End-to-End 3D ROM Generation & C Kernel Integration Test...
 [SUCCESS] Generated '/tmp/tmpsx58d7h1/generated_test_rom.h' with 12 3D tactile nodes (const ROM).
