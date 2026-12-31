@@ -194,13 +194,19 @@ int main(void) {
         );
 
         if (tick == 50 || tick == 150 || tick == 250 || tick == 390 || tick == 450) {
-            printf("[Tick %3d] Seq:%3u | Mode:%u | Alive:%2u/32 | SlipScore:%.3f | Boost:%.2f | OutTorque:%.2f Nm\n",
-                   tick, seq, intent.active_mode, intent.alive_channels, slip.slip_score, slip.torque_boost_nm, torque);
+            float comp = (intent.alive_channels >= EMG_MIN_ALIVE_CHANNELS)
+                ? fminf(32.0f / (float)intent.alive_channels, 2.0f) : 0.0f;
+            const char *state = (intent.alive_channels >= EMG_MIN_ALIVE_CHANNELS) ? "NOMINAL " : "FAILSAFE";
+
+            printf("[Tick %3d] Seq:%3u | State:%s | Mode:%u | Alive:%2u/32 (Comp:%.2fx) | Slip:%.3f | Boost:%.2f | Out:%.2f Nm\n",
+                   tick, seq, state, intent.active_mode, intent.alive_channels, comp,
+                   slip.slip_score, slip.torque_boost_nm, torque);
         }
     }
 
     return 0;
 }
+
 
 /* !gcc -O3 -std=c11 -Iascending -Ibridge -Idescending bionic_prosthesis_e2e_demo.c -lm -o e2e_demo */
 /* !./e2e_demo */
