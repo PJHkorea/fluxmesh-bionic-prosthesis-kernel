@@ -111,11 +111,11 @@ fluxmesh-bionic-prosthesis-kernel/
 ---
 ### examples/bionic_prosthesis_e2e_demo.c
 ```text
-[Tick  50] Seq: 50 | Mode:1 | Alive:32/32 | SlipScore:0.076 | Boost:1.10 | OutTorque:3.43 Nm
-[Tick 150] Seq:150 | Mode:1 | Alive:32/32 | SlipScore:0.082 | Boost:0.36 | OutTorque:1.86 Nm
-[Tick 250] Seq:250 | Mode:1 | Alive:26/32 | SlipScore:0.085 | Boost:0.09 | OutTorque:0.81 Nm
-[Tick 390] Seq:390 | Mode:0 | Alive:26/32 | SlipScore:0.000 | Boost:0.00 | OutTorque:0.00 Nm
-[Tick 450] Seq:399 | Mode:0 | Alive: 6/32 | SlipScore:0.000 | Boost:0.00 | OutTorque:0.00 Nm
+[Tick  50] Seq: 50 | State:NOMINAL  | Mode:1 | Alive:32/32 (Comp:1.00x) | Slip:0.076 | Boost:1.10 | Out:3.43 Nm
+[Tick 150] Seq:150 | State:NOMINAL  | Mode:1 | Alive:32/32 (Comp:1.00x) | Slip:0.082 | Boost:0.36 | Out:1.86 Nm
+[Tick 250] Seq:250 | State:NOMINAL  | Mode:1 | Alive:26/32 (Comp:1.23x) | Slip:0.085 | Boost:0.09 | Out:0.81 Nm
+[Tick 390] Seq:390 | State:NOMINAL  | Mode:0 | Alive:26/32 (Comp:1.23x) | Slip:0.000 | Boost:0.00 | Out:0.00 Nm
+[Tick 450] Seq:399 | State:FAILSAFE | Mode:0 | Alive: 6/32 (Comp:0.00x) | Slip:0.000 | Boost:0.00 | Out:0.00 Nm
 ```
 
 ### examples/safety_stress_test.c
