@@ -140,6 +140,8 @@ fluxmesh-bionic-prosthesis-kernel/
 ---
 
 ```text
+!apt-get update -qq && apt-get install -y -qq gcc-arm-none-eabi gcc-riscv64-unknown-elf
+
 !arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending \
   -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c prosthesis_mcu_port.c -o prosth_m7.o
 
