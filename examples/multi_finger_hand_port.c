@@ -93,7 +93,13 @@ static volatile bool         g_haptic_pin_high                    = false;
 
 static EmgChannelDspState    g_emg_dsp[HAND_EMG_CH];
 static CellNode32            g_emg_cells[HAND_EMG_CH];
-static EmgCalibrationROM     g_emg_rom;
+#ifdef USE_PATIENT_EMG_ROM
+#include "emg_patient_rom.h" /* Generated via tools/calib_capture.py */
+#define g_emg_rom patient_emg_rom_table
+#else
+static EmgCalibrationROM g_emg_rom;
+#endif
+
 
 static volatile float        g_tact_ping[HAND_TACT_CH], g_tact_pong[HAND_TACT_CH];
 static volatile float        g_emg_ping[HAND_EMG_CH],   g_emg_pong[HAND_EMG_CH];
@@ -263,12 +269,17 @@ int main(void) {
     for (uint16_t i = 0u; i < HAND_EMG_CH; ++i) {
         fluxmesh_emg_dsp_init(&g_emg_dsp[i]);
         fluxmesh_cell32_init(&g_emg_cells[i]);
-        g_emg_rom.baseline[i]       = 0.25f;
-        g_emg_rom.inv_span[i]       = 0.08f; /* Matches ~12.5 scaled MVC envelope */
-        g_emg_rom.synergy_w[1][i]   = (i < 16u) ? (1.0f / 16.0f) : 0.0f;
+#ifndef USE_PATIENT_EMG_ROM
+        g_emg_rom.baseline[i] = 0.25f;
+        g_emg_rom.inv_span[i] = 0.08f; /* Matches ~12.5 scaled MVC envelope */
+        g_emg_rom.synergy_w[1][i] = (i < 16u) ? (1.0f / 16.0f) : 0.0f;
+#endif
     }
+#ifndef USE_PATIENT_EMG_ROM
     g_emg_rom.max_torque_nm = (float)HAND_TORQUE_CAP;
-    g_emg_rom.deadzone      = 0.15f;
+    g_emg_rom.deadzone = 0.15f;
+#endif
+
 
     /* 3. Initialize 5 Independent Slip Controllers & 5 Actuator Drivetrains */
     for (uint8_t d = 0u; d < HAND_NUM_DIGITS; ++d) {
@@ -336,6 +347,7 @@ int main(void) {
         fluxmesh_3d_cell_init(&g_tact_cells[i]);
         fluxmesh_3d_node_init(&g_tact_nodes[i]);
     }
+    
     for (uint16_t i = 0u; i < HAND_EMG_CH; ++i) {
         fluxmesh_emg_dsp_init(&g_emg_dsp[i]);
         fluxmesh_cell32_init(&g_emg_cells[i]);
@@ -373,7 +385,10 @@ int main(void) {
  *    arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -I. -Iascending -Ibridge -Idescending -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c examples/multi_finger_hand_port.c -o hand_m7.o
  * 3. RISC-V RV64GC (Double-Precision FPU):
  *    riscv64-unknown-elf-gcc -O3 -std=c11 -Wall -Werror -I. -Iascending -Ibridge -Idescending -march=rv64gc -mabi=lp64d -c examples/multi_finger_hand_port.c -o hand_rv64.o
+ * 4. Optional Patient-Specific sEMG ROM Build (with emg_patient_rom.h from tools/calib_capture.py):
+ *    arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -DUSE_PATIENT_EMG_ROM -I. -Iascending -Ibridge -Idescending -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c examples/multi_finger_hand_port.c -o hand_patient_m7.o
  * ============================================================================ */
+
 
 /* colab test
 !python3 generate_topo_rom.py --csv bionic_hand_5finger_48ch.csv --cutoff 12.0 --prefix bionic_hand_rom --out bionic_hand_rom.h
