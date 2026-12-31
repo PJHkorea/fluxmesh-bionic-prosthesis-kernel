@@ -9,7 +9,10 @@
  *            with L1 DCache invalidation and D2/AXI SRAM placement.
  * @note Requires CMSIS device header ("stm32h7xx.h") from STM32CubeH7.
  */
+#ifndef STM32H7XX_H
 #include "stm32h7xx.h"
+#endif
+
 #include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
