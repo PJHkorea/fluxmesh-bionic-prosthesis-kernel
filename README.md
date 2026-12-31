@@ -234,6 +234,13 @@ fluxmesh-bionic-prosthesis-kernel/
 [PASS] Test 4: DMA ISRs invalidated DCache & copied 32-Ch EMG + 48-Ch Tactile buffers
 [PASS] Test 5: TIM2 1 kHz ISR drove TIM1->CCR2=307/4095 & Haptic Pin HIGH
 ```
+### tools/calib_capture.py
+```text
+[SELF-TEST] Simulating 32-Ch Patient sEMG Calibration & C Kernel Verification...
+[SUCCESS] Generated '/tmp/tmpqao5ttaw/test_patient_rom.h' (const EmgCalibrationROM patient_emg_rom_table).
+[C-VERIFY] Rest->Mode0 | Fist->Mode1 | Pinch(31/32ch)->Mode2 | Tripod->Mode3
+[SELF-TEST] PASSED: Patient sEMG ROM compiled and verified against C intent mapper.
+```
 ---
 
 ### tools/generate_topo_rom.py
