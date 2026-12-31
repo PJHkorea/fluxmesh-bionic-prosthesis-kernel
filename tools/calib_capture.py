@@ -1,4 +1,3 @@
-# %%writefile calib_capture.py
 #!/usr/bin/env python3
 """
 tools/calib_capture.py
@@ -26,9 +25,7 @@ import time
 import random
 import re
 import subprocess
-import random
-import re
-import subprocess
+
 
 from typing import List, Tuple
 
@@ -350,7 +347,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
-
-# !python3 calib_capture.py --self-test
