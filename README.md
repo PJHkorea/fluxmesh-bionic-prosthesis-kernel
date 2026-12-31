@@ -87,7 +87,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 19 sequential notebook cells (01_ through 20_)
+    └── README.md                      # 19 sequential notebook cells (01_ through 21_)
 
 
 
@@ -170,10 +170,12 @@ fluxmesh-bionic-prosthesis-kernel/
 
 ```
 
+
 | Target Architecture | Flash (`.text` + `.rodata`) | Initialized (`.data`) | Static SRAM (`.bss`) | Total Footprint |
 | :--- | :---: | :---: | :---: | :---: |
-| **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | 9,736 B | 0 B | 3,504 B | **13,240 B** (~12.9 KB) |
-| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | 10,080 B | 0 B | 3,509 B | **13,589 B** (~13.3 KB) |
+| **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | 9,780 B | 0 B | 3,504 B | **13,284 B** (~13.0 KB) |
+| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | 10,104 B | 0 B | 3,509 B | **13,613 B** (~13.3 KB) |
+
 
 
 ### examples/multi_finger_hand_port.c
@@ -242,7 +244,10 @@ fluxmesh-bionic-prosthesis-kernel/
 [SELF-TEST] PASSED: Patient sEMG ROM compiled and verified against C intent mapper.
 ```
 
-### `colab/21_verify_patient_rom_e2e.py` 
+### colab/21_verify_patient_rom_e2e.py
+
+*End-to-end verification compiling a simulated patient's 32-Ch sEMG CSV into `emg_patient_rom.h` and driving the 5-finger hand port (`-DUSE_PATIENT_EMG_ROM`):*
+
 ```text
 [SUCCESS] Generated 'emg_patient_rom.h' (const EmgCalibrationROM patient_emg_rom_table).
 === [Tick 120ms: Delayed Thumbing Active (Thumb Held)] ===
