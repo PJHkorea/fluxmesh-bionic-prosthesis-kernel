@@ -69,6 +69,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── bionic_prosthesis_e2e_demo.c   # 5-phase end-to-end simulation (nominal, slip, fault, open)
 │   ├── safety_stress_test.c           # EMI CRC8, dual-domain NaNs, chattering, 100k WCET & gain guards
 │   ├── prosthesis_mcu_port.c          # Zero-RTOS full-stack firmware template (ARM Cortex-M / RISC-V)
+│   ├── multi_finger_hand_port.c       # 5-finger 48-Ch anatomical hand port w/ Delayed Thumbing (~24.3 KB)
 │   ├── test_emg_dsp.c                 # Unit test for 60Hz notch, motion artifact & NaN rail recovery
 │   └── test_actuator_driver.c         # Unit test for slew-rate limiter, I2t derating & Back-EMF PWM
 │
@@ -79,7 +80,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── verify_48ch.c                  # 48-Ch C kernel tangent orthogonality verification
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 16 sequential notebook cells (01_ through 16_)
+    └── README.md                      # 17 sequential notebook cells (01_ through 17_)
 
 
 
@@ -168,6 +169,31 @@ fluxmesh-bionic-prosthesis-kernel/
 | **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | 10,080 B | 0 B | 3,509 B | **13,589 B** (~13.3 KB) |
 
 
+### examples/multi_finger_hand_port.c
+
+*5-finger (48-Ch) full-stack anatomical hand port featuring Delayed Thumbing, non-blocking 50 ms contact haptics, and 5-axis independent I²t PWM drivers (`-O3 -std=c11`):*
+
+```text
+[SUCCESS] Generated 'bionic_hand_rom.h' with 48 3D tactile nodes (const ROM).
+=== [Tick 120ms: Delayed Thumbing Active (Thumb Held)] ===
+  Thumb: 0.00 Nm (0.00 A) | Index: 2.38 Nm (1.98 A)
+=== [Tick 250ms: 5-FINGER 48-CH SIL PASS] HapticPin:1 (Rem:47ms) ===
+  Thumb  | Torque: 3.98 Nm | Current: 3.32 A | PWM: 2039/4095 | Derated: 0
+  Index  | Torque: 3.19 Nm | Current: 2.66 A | PWM: 1632/4095 | Derated: 0
+  Middle | Torque: 3.19 Nm | Current: 2.66 A | PWM: 1632/4095 | Derated: 0
+  Ring   | Torque: 2.55 Nm | Current: 2.12 A | PWM: 1305/4095 | Derated: 0
+  Pinky  | Torque: 1.91 Nm | Current: 1.59 A | PWM:  979/4095 | Derated: 0
+
+   text    data     bss     dec     hex filename
+  18036       0    6872   24908    614c hand_m7.o
+  18534       0    6885   25419    634b hand_rv64.o
+```
+
+| Target Architecture | Flash (`.text` + `.rodata`) | Initialized (`.data`) | Static SRAM (`.bss`) | Total Footprint |
+| :--- | :---: | :---: | :---: | :---: |
+| **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | 18,036 B | 0 B | 6,872 B | **24,908 B** (~24.3 KB) |
+| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | 18,534 B | 0 B | 6,885 B | **25,419 B** (~24.8 KB) |
+
 ### Unit Verification Harnesses (`test_emg_dsp.c` & `test_actuator_driver.c`)
 
 ```text
@@ -190,6 +216,8 @@ fluxmesh-bionic-prosthesis-kernel/
 ```text
 [48-CH HAND PASS] Nodes=48 | MaxTangentOrthoErr=2.78e-17
 ```
+
+
 ---
 
 ### tools/generate_topo_rom.py
