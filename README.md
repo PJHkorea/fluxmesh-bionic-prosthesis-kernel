@@ -63,8 +63,10 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── fluxmesh_3d_core.h             # 3D curved surface tangent curl vector rerouter
 │   └── fluxmesh_slip_torque.h         # Sqrt-free incipient slip detector & ratchet compensator
 │
-└── examples/                          # Integration & Verification
-    └── bionic_prosthesis_e2e_demo.c   # End-to-end bare-metal C simulation & HIL test harness
+└── examples/                          # Integration & Safety Verification
+    ├── bionic_prosthesis_e2e_demo.c   # 5-phase bare-metal end-to-end simulation harness
+    └── safety_stress_test.c           # Adversarial fault-injection & 100k-tick WCET suite
+
 ```
 
 ---
@@ -116,14 +118,32 @@ fluxmesh-bionic-prosthesis-kernel/
 [Tick 450] Seq:399 | Mode:0 | Alive: 6/32 | SlipScore:0.000 | Boost:0.00 | OutTorque:0.00 Nm
 ```
 
+### examples/safety_stress_test.c
 
+*Measured on x86_64 Linux VM (Google Colab, `gcc -O3 -std=c11`):*
 
-### Build & Quick Start
+```text
+=== FluxMesh Bionic Prosthesis Kernel: Safety & Stress Suite ===
+
+[PASS] Test 1: EMI 1-bit corruption rejected by CRC8 -> Torque forced to 0.00 Nm
+[PASS] Test 2 & 3: Cascading dual-domain NaNs + Mode chattering safe (Peak: 3.77 / 4.50 Nm)
+[PASS] Test 4: 100k-Tick Real-Time Benchmark -> Avg: ~1.2 - 2.4 us / tick (Budget: 1000.0 us @ 1 kHz)
+```
+
+---
+
+### Build
 
 > **Warning:** Compile with `-O2` or `-O3`. **Never use `-ffast-math` or `-Ofast`**, as they violate IEEE-754 `NaN` semantics and strip branchless sensor fault guards (`v == v`).
 
 ```bash
-gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/bionic_prosthesis_e2e_demo.c -lm -o e2e_demo
-./e2e_demo
+# 1. End-to-End Prosthesis Simulation Demo
+gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/bionic_prosthesis_e2e_demo.c -lm -o e2e_demo && ./e2e_demo
+
+# 2. Adversarial Fault-Injection & WCET Stress Suite
+gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/safety_stress_test.c -lm -o stress_test && ./stress_test
 ```
+
+
+
 
