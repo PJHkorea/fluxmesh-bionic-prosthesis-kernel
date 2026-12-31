@@ -137,6 +137,24 @@ fluxmesh-bionic-prosthesis-kernel/
 [SIL PASS] Final OutTorque: 0.76 Nm | SlipScore: 0.0000
 ```
 
+---
+
+```text
+!arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending \
+  -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c prosthesis_mcu_port.c -o prosth_m7.o
+
+!riscv64-unknown-elf-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending \
+  -march=rv64gc -mabi=lp64d -c prosthesis_mcu_port.c -o prosth_rv64.o
+
+!arm-none-eabi-size prosth_m7.o && riscv64-unknown-elf-size prosth_rv64.o
+
+*Bare-metal static memory footprint (`arm-none-eabi-gcc` / `riscv64-unknown-elf-gcc -O3`):*
+```
+
+| Target Architecture | Flash (`.text` + `.rodata`) | Initialized (`.data`) | Static SRAM (`.bss`) | Total Footprint |
+| :--- | :---: | :---: | :---: | :---: |
+| **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | `8,508 B` | `0 B` | `2,536 B` | **`11,044 B`** (~10.8 KB) |
+| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | `8,860 B` | `0 B` | `2,537 B` | **`11,397 B`** (~11.1 KB) |
 
 ---
 
