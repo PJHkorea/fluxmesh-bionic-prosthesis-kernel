@@ -64,9 +64,12 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── fluxmesh_slip_torque.h         # Sqrt-free incipient slip detector & ratchet compensator
 │
 └── examples/                          # Integration, Verification & MCU Porting
-    ├── bionic_prosthesis_e2e_demo.c   # 5-phase bare-metal end-to-end simulation harness
-    ├── safety_stress_test.c           # Adversarial fault-injection & 100k-tick benchmark suite
-    └── prosthesis_mcu_port.c          # Zero-RTOS ARM Cortex-M / RISC-V firmware template
+│   ├── bionic_prosthesis_e2e_demo.c   # 5-phase bare-metal end-to-end simulation harness
+│   ├── safety_stress_test.c           # Adversarial fault-injection & 100k-tick benchmark suite
+│   └── prosthesis_mcu_port.c          # Zero-RTOS ARM Cortex-M / RISC-V firmware template
+│
+└── tools/                             # Offline ROM Compilers & Utilities
+    └── generate_topo_rom.py           # CSV/URDF 3D sensor mesh -> const C ROM header compiler
 
 ```
 
@@ -163,6 +166,24 @@ fluxmesh-bionic-prosthesis-kernel/
 | :--- | :---: | :---: | :---: | :---: |
 | **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | `8,508 B` | `0 B` | `2,536 B` | **`11,044 B`** (~10.8 KB) |
 | **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | `8,860 B` | `0 B` | `2,537 B` | **`11,397 B`** (~11.1 KB) |
+
+---
+
+### tools/generate_topo_rom.py
+
+Offline compiler converting custom CSV or URDF 3D sensor coordinates into a zero-overhead `const` C ROM header (`MeshTopo3D_ROM`):
+
+```bash
+# 1) End-to-end self-test (synthetic 3D spherical cap -> normal estimation -> GCC C kernel check)
+python3 tools/generate_topo_rom.py --self-test
+
+# 2) Single finger or palm pad ROM from CSV/URDF
+python3 tools/generate_topo_rom.py --csv finger_sensors.csv --out finger_rom.h
+
+# 3) Multi-finger prosthesis ROM (use --cutoff to prevent cross-finger neighbor linking)
+python3 tools/generate_topo_rom.py --urdf prosthesis_hand.urdf --link-filter tactile --cutoff 12.0 --out hand_rom.h
+```
+
 
 ---
 
