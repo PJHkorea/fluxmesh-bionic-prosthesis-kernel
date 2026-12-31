@@ -11,8 +11,7 @@
 
 #include <stdint.h>
 #include <stdbool.h>
-#include <stdint.h>
-#include <stdbool.h>
+
 
 static inline void riscv_copy_f32(volatile float *dst, const volatile float *src, uint32_t count) {
     for (uint32_t i = 0U; i < count; ++i) {
