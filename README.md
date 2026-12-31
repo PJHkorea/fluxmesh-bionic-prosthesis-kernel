@@ -63,9 +63,10 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── fluxmesh_3d_core.h             # 3D curved surface tangent curl vector rerouter
 │   └── fluxmesh_slip_torque.h         # Sqrt-free incipient slip detector & ratchet compensator
 │
-└── examples/                          # Integration & Safety Verification
+└── examples/                          # Integration, Verification & MCU Porting
     ├── bionic_prosthesis_e2e_demo.c   # 5-phase bare-metal end-to-end simulation harness
-    └── safety_stress_test.c           # Adversarial fault-injection & 100k-tick WCET suite
+    ├── safety_stress_test.c           # Adversarial fault-injection & 100k-tick benchmark suite
+    └── prosthesis_mcu_port.c          # Zero-RTOS ARM Cortex-M / RISC-V firmware template
 
 ```
 
@@ -126,8 +127,16 @@ fluxmesh-bionic-prosthesis-kernel/
 === FluxMesh Bionic Prosthesis Kernel: Safety & Stress Suite ===
 
 [PASS] Test 1: EMI 1-bit corruption rejected by CRC8 -> Torque forced to 0.00 Nm
-[PASS] Test 2 & 3: Cascading dual-domain NaNs + Mode chattering safe (Peak: 3.77 / 4.50 Nm)
-[PASS] Test 4: 100k-Tick Real-Time Benchmark -> Avg: ~1.2 - 2.4 us / tick (Budget: 1000.0 us @ 1 kHz)
+[PASS] Test 2 & 3: Cascading dual-domain NaNs + Mode chattering safe (Peak: 4.50 / 4.50 Nm)
+[PASS] Test 4: 100k-Tick Real-Time Benchmark -> Avg: 1.140 us | Host Peak: 116.297 us (Budget: 1000.0 us)
+```
+
+### examples/prosthesis_mcu_port.c
+
+*Host Software-in-the-Loop (SIL) verification (`-DHOST_SIL_TEST`):*
+
+```text
+[SIL PASS] Final OutTorque: 0.76 Nm | SlipScore: 0.0000
 ```
 
 ---
