@@ -1,4 +1,4 @@
-%%writefile calib_capture.py
+# %%writefile calib_capture.py
 #!/usr/bin/env python3
 """
 tools/calib_capture.py
