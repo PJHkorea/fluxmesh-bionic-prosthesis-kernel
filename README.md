@@ -131,7 +131,8 @@ fluxmesh-bionic-prosthesis-kernel/
 
 [PASS] Test 1: EMI 1-bit corruption rejected by CRC8 -> Torque forced to 0.00 Nm
 [PASS] Test 2 & 3: Cascading dual-domain NaNs + Mode chattering safe (Peak: 4.50 / 4.50 Nm)
-[PASS] Test 4: 100k-Tick Real-Time Benchmark -> Avg: 1.140 us | Host Peak: 116.297 us (Budget: 1000.0 us)
+[PASS] Test 4: 100k-Tick Real-Time Benchmark -> Avg: 1.152 us | Host Peak: 91.421 us (Budget: 1000.0 us)
+[PASS] Test 5: Grasp-mode gain guard verified (Pinch preset safe, NaN rejected, decay < 1.0 clamped)
 ```
 
 ### examples/prosthesis_mcu_port.c
