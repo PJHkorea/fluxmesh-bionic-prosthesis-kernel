@@ -106,3 +106,12 @@ fluxmesh-bionic-prosthesis-kernel/
 | **Sensor Fault Tolerance** | Graceful degradation under multi-channel sEMG (`-99.0f`/`NaN`) and tactile cell dropouts |
 | **Actuator Protection** | Dual-stage torque ceiling clamping (`max_torque_nm`) + integral anti-windup |
 
+---
+### examples/bionic_prosthesis_e2e_demo.c
+```text
+[Tick  50] Seq: 50 | Mode:1 | Alive:32/32 | SlipScore:0.076 | Boost:1.10 | OutTorque:3.43 Nm
+[Tick 150] Seq:150 | Mode:1 | Alive:32/32 | SlipScore:0.082 | Boost:0.36 | OutTorque:1.86 Nm
+[Tick 250] Seq:250 | Mode:1 | Alive:26/32 | SlipScore:0.085 | Boost:0.09 | OutTorque:0.81 Nm
+[Tick 390] Seq:390 | Mode:0 | Alive:26/32 | SlipScore:0.000 | Boost:0.00 | OutTorque:0.00 Nm
+[Tick 450] Seq:399 | Mode:0 | Alive: 6/32 | SlipScore:0.000 | Boost:0.00 | OutTorque:0.00 Nm
+```
