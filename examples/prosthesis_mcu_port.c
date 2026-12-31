@@ -65,6 +65,7 @@ static volatile uint32_t g_wcet_cycles = 0u;
 void prosth_tact_dma_isr(void) { g_tact_bank ^= 1u; __asm volatile ("" ::: "memory"); }
 void prosth_emg_dma_isr(void)  { g_emg_bank ^= 1u;  __asm volatile ("" ::: "memory"); g_emg_ready = true; }
 
+
 void prosth_1khz_timer_isr(void) {
     uint32_t t_start = PROSTH_CYC_NOW();
     const volatile float *t_in = g_tact_bank ? g_tact_ping : g_tact_pong;
@@ -77,6 +78,11 @@ void prosth_1khz_timer_isr(void) {
     EmgIntentOutput rx;
     double torque_nm = 0.0;
     if (fluxmesh_intent_bridge_consume(&rx, NULL) && rx.active_mode > 0U) {
+        if (rx.active_mode == 2U) {
+            fluxmesh_slip_set_gains(&g_slip_ctrl, 0.15, 0.35, 0.985); /* Delicate pinch protection */
+        } else {
+            fluxmesh_slip_set_gains(&g_slip_ctrl, 0.12, 1.20, 0.995); /* Firm power grasp */
+        }
         torque_nm = fluxmesh_slip_torque_step(
             &g_slip_ctrl, prosth_rom, g_tact_l2, g_tact_nodes, g_tact_cells,
             PROSTH_TACT_CH, (double)rx.target_base_torque_nm
@@ -90,6 +96,7 @@ void prosth_1khz_timer_isr(void) {
     uint32_t dt = PROSTH_CYC_NOW() - t_start;
     if (dt > g_wcet_cycles) g_wcet_cycles = dt;
 }
+
 
 void prosth_emg_bg_step(void) {
     float clean[PROSTH_EMG_CH];
@@ -175,8 +182,3 @@ int main(void) {
  * 3. RISC-V RV64GC (Double-Precision FPU):
  *    riscv64-unknown-elf-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending -march=rv64gc -mabi=lp64d -c examples/prosthesis_mcu_port.c -o prosth_rv64.o
  * ============================================================================ */
-
-
-
-                                 
-/* !gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil */
