@@ -1,4 +1,4 @@
-/* %%writefile prosthesis_mcu_port.c */
+%%writefile prosthesis_mcu_port.c
 
 
 /**
@@ -85,8 +85,11 @@ void prosth_1khz_timer_isr(void) {
         g_tact_l2[i] = fluxmesh_3d_core_step(&g_tact_nodes[i], &prosth_rom[i], g_tact_l1, PROSTH_TACT_CH);
 
     EmgIntentOutput rx;
+    bool bridge_ok = fluxmesh_intent_bridge_consume(&rx, NULL);
+    bool valid_cmd = bridge_ok && (rx.active_mode > 0U) && (rx.active_mode < 4U);
+
     double torque_nm = 0.0;
-    if (fluxmesh_intent_bridge_consume(&rx, NULL) && rx.active_mode > 0U) {
+    if (valid_cmd) {
         if (rx.active_mode == 2U) {
             fluxmesh_slip_set_gains(&g_slip_ctrl, 0.15, 0.35, 0.985); /* Delicate pinch protection */
         } else {
@@ -101,9 +104,11 @@ void prosth_1khz_timer_isr(void) {
         g_slip_ctrl.slip_score = 0.0;
     }
 
-    /* Map joint torque (Nm) -> motor current (A) & 12-bit PWM duty with I2t thermal protection */
+    /* Map joint torque (Nm) -> motor current (A) & 12-bit PWM duty with I2t thermal protection
+     * Pass NaN on CRC8/sEMG fault (!bridge_ok) for immediate E-Stop; 0.0f on Mode 0 for smooth slew release */
+    float safe_cmd = bridge_ok ? (float)torque_nm : (0.0f / 0.0f);
     ActuatorCommandOutput act_out = fluxmesh_actuator_step(
-        &g_act_state, &g_act_rom, (float)torque_nm, g_measured_vel_rads
+        &g_act_state, &g_act_rom, safe_cmd, g_measured_vel_rads
     );
 
     g_cmd_torque_nm = torque_nm;
@@ -125,6 +130,7 @@ void prosth_emg_bg_step(void) {
     EmgIntentOutput tx = fluxmesh_emg_map_intent(&g_emg_rom, clean);
     fluxmesh_intent_bridge_publish(&tx);
 }
+
 
 
 #ifdef HOST_SIL_TEST
