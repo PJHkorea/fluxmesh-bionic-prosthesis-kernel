@@ -148,8 +148,14 @@ fluxmesh-bionic-prosthesis-kernel/
 
 !arm-none-eabi-size prosth_m7.o && riscv64-unknown-elf-size prosth_rv64.o
 
-*Bare-metal static memory footprint (`arm-none-eabi-gcc` / `riscv64-unknown-elf-gcc -O3`):*
+   text	   data	    bss	    dec	    hex	filename
+   8508	      0	   2536	  11044	   2b24	prosth_m7.o
+   text	   data	    bss	    dec	    hex	filename
+   8860	      0	   2537	  11397	   2c85	prosth_rv64.o
+   
 ```
+*Bare-metal static memory footprint (`arm-none-eabi-gcc` / `riscv64-unknown-elf-gcc -O3`):*
+
 
 | Target Architecture | Flash (`.text` + `.rodata`) | Initialized (`.data`) | Static SRAM (`.bss`) | Total Footprint |
 | :--- | :---: | :---: | :---: | :---: |
