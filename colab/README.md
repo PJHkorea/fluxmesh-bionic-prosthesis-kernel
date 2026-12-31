@@ -1,14 +1,15 @@
 # Google Colab Step-by-Step Verification Track
 
-This directory contains **16 sequential notebook cells (`01_` through `16_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, and 48-channel anatomical ROM verifications on a standard Google Colab CPU runtime.
+This directory contains **17 sequential notebook cells (`01_` through `17_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, and 48-channel anatomical ROM verifications on a standard Google Colab CPU runtime.
 
 ## How to Run
 
 1. **Select CPU Runtime:** Open a new Google Colab notebook (`Runtime > Change runtime type > CPU`). No GPU is required.
-2. **Paste Cells in Order (`01_` → `16_`):** Copy each file into its own code cell and run them sequentially.
+2. **Paste Cells in Order (`01_` → `17_`):** Copy each file into its own code cell and run them sequentially.
    * Cells `01_` through `05_`, `08_`, and `10_` emit the core C11 headers into `/content/` via `%%writefile`.
-   * Cells `06_`, `07_`, `09_`, `11_` through `16_` write the test harnesses, topology compiler, and sensor layout, and include commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
+   * Cells `06_`, `07_`, `09_`, `11_` through `17_` write the test harnesses, topology compiler, sensor layout, and multi-finger hand port, and include commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
 3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, GCC automatically resolves quoted `#include "..."` headers from the current directory (`/content/`) when uncommenting the build lines at the bottom of the verification cells.
+
 
 ## Sequential Cell Guide
 
@@ -35,6 +36,7 @@ This directory contains **16 sequential notebook cells (`01_` through `16_`)** t
 * **`14_bionic_hand_5finger_48ch.py`** — Writes the 48-channel anatomical 5-finger sensor coordinate and surface normal table (`CSV`).
 * **`15_compile_48ch_rom.py`** — Compiles the 48-channel CSV with `--cutoff 12.0` inter-digit isolation into a static C ROM header.
 * **`16_verify_48ch.py`** — Compiles and runs the 48-channel C kernel orthogonality verification (`MaxTangentOrthoErr`).
+* **`17_multi_finger_hand_port.py`** — Writes and runs the full-stack 5-finger (48-Ch) anatomical prosthesis port (`multi_finger_hand_port.c`) with Delayed Thumbing, 50 ms non-blocking haptics, and ARM/RISC-V 5-axis size checks (`~24.3 KB`).
 
 
 ## Reference Terminal Outputs
@@ -107,4 +109,20 @@ This directory contains **16 sequential notebook cells (`01_` through `16_`)** t
 
 ```text
 [48-CH HAND PASS] Nodes=48 | MaxTangentOrthoErr=2.78e-17
+```
+### 17_multi_finger_hand_port.py Output (5-Finger 48-Ch SIL & Size)
+
+```text
+=== [Tick 120ms: Delayed Thumbing Active (Thumb Held)] ===
+  Thumb: 0.00 Nm (0.00 A) | Index: 2.38 Nm (1.98 A)
+=== [Tick 250ms: 5-FINGER 48-CH SIL PASS] HapticPin:1 (Rem:47ms) ===
+  Thumb  | Torque: 3.98 Nm | Current: 3.32 A | PWM: 2039/4095 | Derated: 0
+  Index  | Torque: 3.19 Nm | Current: 2.66 A | PWM: 1632/4095 | Derated: 0
+  Middle | Torque: 3.19 Nm | Current: 2.66 A | PWM: 1632/4095 | Derated: 0
+  Ring   | Torque: 2.55 Nm | Current: 2.12 A | PWM: 1305/4095 | Derated: 0
+  Pinky  | Torque: 1.91 Nm | Current: 1.59 A | PWM:  979/4095 | Derated: 0
+
+   text    data     bss     dec     hex filename
+  18036       0    6872   24908    614c hand_m7.o
+  18534       0    6885   25419    634b hand_rv64.o
 ```
