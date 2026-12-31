@@ -22,6 +22,8 @@ import argparse
 import csv
 import math
 import sys
+import re
+
 import xml.etree.ElementTree as ET
 from typing import List, Tuple
 
@@ -232,9 +234,11 @@ def build_knn_topology(sensors: List[dict], max_cutoff_dist: float) -> List[dict
 
     return topo_entries
 
-
 def emit_c_header(topo_entries: List[dict], out_path: str, prefix: str) -> None:
-    guard = f"{prefix.upper()}_H"
+    safe_prefix = re.sub(r'[^a-zA-Z0-9_]', '_', prefix) or "tactile_rom"
+    if safe_prefix[0].isdigit():
+        safe_prefix = f"_{safe_prefix}"
+    guard = f"{safe_prefix.upper()}_H"
     num_nodes = len(topo_entries)
 
     lines = [
@@ -249,9 +253,9 @@ def emit_c_header(topo_entries: List[dict], out_path: str, prefix: str) -> None:
         "",
         '#include "fluxmesh_3d_core.h"',
         "",
-        f"#define {prefix.upper()}_NUM_SENSORS {num_nodes}u",
+        f"#define {safe_prefix.upper()}_NUM_SENSORS {num_nodes}u",
         "",
-        f"static const MeshTopo3D_ROM {prefix}_table[{prefix.upper()}_NUM_SENSORS] = {{",
+        f"static const MeshTopo3D_ROM {safe_prefix}_table[{safe_prefix.upper()}_NUM_SENSORS] = {{",
     ]
 
     for idx, entry in enumerate(topo_entries):
@@ -288,6 +292,7 @@ def emit_c_header(topo_entries: List[dict], out_path: str, prefix: str) -> None:
         f.write("\n".join(lines))
 
     print(f"[SUCCESS] Generated '{out_path}' with {num_nodes} 3D tactile nodes (const ROM).")
+
 
 
 def main() -> None:
