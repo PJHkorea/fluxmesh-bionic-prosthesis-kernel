@@ -1,4 +1,4 @@
-/* %%writefile prosthesis_mcu_port.c */
+/* %%writefile prosthesis_mcu_port.c  */
 
 
 /**
@@ -18,6 +18,14 @@
 #include "fluxmesh_intent_bridge.h"
 #include "fluxmesh_3d_core.h"
 #include "fluxmesh_slip_torque.h"
+#include "fluxmesh_actuator_driver.h"
+
+static ActuatorDrivetrainROM g_act_rom;
+static ActuatorDriverState   g_act_state;
+static volatile float        g_measured_vel_rads = 0.0f;
+static volatile float        g_cmd_current_a     = 0.0f;
+static volatile uint16_t     g_cmd_pwm_ticks     = 0u;
+
 
 #define PROSTH_TACT_CH      16u
 #define PROSTH_EMG_CH       32u
@@ -66,6 +74,7 @@ static volatile uint32_t g_wcet_cycles = 0u;
 void prosth_tact_dma_isr(void) { g_tact_bank ^= 1u; __asm volatile ("" ::: "memory"); }
 void prosth_emg_dma_isr(void)  { g_emg_bank ^= 1u;  __asm volatile ("" ::: "memory"); g_emg_dma_seq++; }
 
+
 void prosth_1khz_timer_isr(void) {
     uint32_t t_start = PROSTH_CYC_NOW();
     const volatile float *t_in = g_tact_bank ? g_tact_ping : g_tact_pong;
@@ -92,7 +101,16 @@ void prosth_1khz_timer_isr(void) {
         g_slip_ctrl.slip_score = 0.0;
     }
 
+    /* Map joint torque (Nm) -> motor current (A) & 12-bit PWM duty with I2t thermal protection */
+    ActuatorCommandOutput act_out = fluxmesh_actuator_step(
+        &g_act_state, &g_act_rom, (float)torque_nm, g_measured_vel_rads
+    );
+
     g_cmd_torque_nm = torque_nm;
+    g_cmd_current_a = act_out.target_current_a;
+    g_cmd_pwm_ticks = act_out.pwm_duty_ticks;
+    /* TIM1->CCR1 = act_out.pwm_duty_ticks; // Write directly to MCU PWM timer CCR register */
+
     uint32_t dt = PROSTH_CYC_NOW() - t_start;
     if (dt > g_wcet_cycles) g_wcet_cycles = dt;
 }
@@ -107,6 +125,7 @@ void prosth_emg_bg_step(void) {
     EmgIntentOutput tx = fluxmesh_emg_map_intent(&g_emg_rom, clean);
     fluxmesh_intent_bridge_publish(&tx);
 }
+
 
 #ifdef HOST_SIL_TEST
 #include <stdio.h>
@@ -132,6 +151,10 @@ int main(void) {
     g_emg_rom.deadzone = 0.15f;
     fluxmesh_slip_ctrl_init(&g_slip_ctrl, PROSTH_TORQUE_CAP);
 
+    fluxmesh_actuator_rom_init(&g_act_rom, 0.015f, 100.0f, 0.80f, 1.80f, 0.015f,
+                               12.0f, 4.0f, 1.5f, 0.5f, 0.001f, 15.0f, 4095u);
+    fluxmesh_actuator_state_init(&g_act_state);
+
     for (int tick = 0; tick < 150; ++tick) {
         float t_sec = (float)tick / 1000.0f;
         float carrier_150hz = sinf(2.0f * 3.14159265f * 150.0f * t_sec);
@@ -150,8 +173,8 @@ int main(void) {
         prosth_tact_dma_isr();
         prosth_1khz_timer_isr();
     }
-    printf("[SIL PASS] Final OutTorque: %.2f Nm | SlipScore: %.4f\n",
-           g_cmd_torque_nm, g_slip_ctrl.slip_score);
+    printf("[SIL PASS] Torque: %.2f Nm | Current: %.2f A | PWM: %u/4095 | Derated: %d\n",
+           g_cmd_torque_nm, g_cmd_current_a, g_cmd_pwm_ticks, g_act_state.thermal_derating);
     return 0;
 }
 #else
@@ -172,6 +195,10 @@ int main(void) {
     }
     fluxmesh_slip_ctrl_init(&g_slip_ctrl, PROSTH_TORQUE_CAP);
 
+    fluxmesh_actuator_rom_init(&g_act_rom, 0.015f, 100.0f, 0.80f, 1.80f, 0.015f,
+                               12.0f, 4.0f, 1.5f, 0.5f, 0.001f, 15.0f, 4095u);
+    fluxmesh_actuator_state_init(&g_act_state);
+
     /* board_hardware_init(); // Start 1 kHz Timer ISR & Circular ADC DMAs */
     uint8_t last_emg_seq = 0u;
     while (1) {
@@ -185,6 +212,7 @@ int main(void) {
     return 0;
 }
 #endif
+
 
 /* ============================================================================
  * Bare-Metal Cross-Compilation & Host SIL Verification Commands
