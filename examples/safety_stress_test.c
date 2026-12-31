@@ -172,7 +172,22 @@ int main(void) {
     printf("[PASS] Test 4: 100k-Tick Real-Time Benchmark -> Avg: %.3f us | Host Peak: %.3f us (Budget: 1000.0 us)\n",
            sum_us / 100000.0, max_us);
 
+    /* [TEST 5] Patient-Safe Grasp Mode Gain Scheduling & Malformed Parameter Guards */
+    /* 1. Apply delicate object preset for Mode 2 (Precision Pinch) */
+    bool ok_pinch = fluxmesh_slip_set_gains(&slip, 0.15, 0.35, 0.985);
+    assert(ok_pinch && fabs(slip.grip_gain - 0.35) < 1e-12 && fabs(slip.decay_rate - 0.985) < 1e-12);
+
+    /* 2. Reject IEEE-754 NaN injection without corrupting active patient preset */
+    bool ok_nan = fluxmesh_slip_set_gains(&slip, NAN, 2.50, 0.995);
+    assert(!ok_nan && fabs(slip.grip_gain - 0.35) < 1e-12 && fabs(slip.decay_rate - 0.985) < 1e-12);
+
+    /* 3. Clamp unstable runaway decay (>= 1.0) and negative bounds to safe envelope */
+    bool ok_hi = fluxmesh_slip_set_gains(&slip, 50.0, 99.0, 1.50);
+    assert(ok_hi && slip.decay_rate < 1.0 && fabs(slip.decay_rate - FLUXMESH_MAX_DECAY_RATE) < 1e-12);
+    bool ok_lo = fluxmesh_slip_set_gains(&slip, -1.0, -5.0, -0.5);
+    assert(ok_lo && fabs(slip.grip_gain - FLUXMESH_MIN_GRIP_GAIN) < 1e-12);
+
+    printf("[PASS] Test 5: Grasp-mode gain guard verified (Pinch preset safe, NaN rejected, decay < 1.0 clamped)\n");
+
     return 0;
 }
-
-/* !gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending safety_stress_test.c -lm -o stress_test && ./stress_test */
