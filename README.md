@@ -77,6 +77,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │
 ├── tools/                             # Offline ROM Compilers & Utilities
 │   ├── README.md                      # 48-Ch anatomical hand layout & cutoff guide
+│   ├── calib_capture.py               # Live UART / CSV 32-Ch patient sEMG -> const ROM compiler
 │   ├── generate_topo_rom.py           # CSV/URDF 3D sensor mesh -> const C ROM header compiler
 │   ├── bionic_hand_5finger_48ch.csv   # 5-finger (48-Ch) anatomical prosthesis 3D sensor layout
 │   └── verify_48ch.c                  # 48-Ch C kernel tangent orthogonality verification
@@ -86,7 +87,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 19 sequential notebook cells (01_ through 19_)
+    └── README.md                      # 19 sequential notebook cells (01_ through 20_)
 
 
 
@@ -253,6 +254,19 @@ python3 tools/generate_topo_rom.py --urdf prosthesis_hand.urdf --link-filter tac
 python3 tools/generate_topo_rom.py --csv tools/bionic_hand_5finger_48ch.csv --cutoff 12.0 --prefix bionic_hand_rom --out bionic_hand_rom.h
 
 ```
+
+### `tools/calib_capture.py`
+
+Offline and real-time UART calibration tool converting a patient's 32-channel sEMG postures (Rest, Power Grasp, Pinch, Tripod) into a zero-overhead `const EmgCalibrationROM` C header:
+
+```bash
+# 1) Synthetic patient calibration & C intent-mapper self-test
+python3 tools/calib_capture.py --self-test
+
+# 2) Live 32-Ch UART patient fitting session -> static C ROM header
+python3 tools/calib_capture.py --port /dev/ttyUSB0 --baud 921600 --out emg_patient_rom.h
+```
+
 See **[tools/README.md](tools/README.md)** and **[tools/verify_48ch.c](tools/verify_48ch.c)** for the 48-channel anatomical sensor map and inter-digit isolation details.
 
 
