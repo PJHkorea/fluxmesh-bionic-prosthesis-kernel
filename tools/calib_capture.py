@@ -23,6 +23,13 @@ import subprocess
 import sys
 import tempfile
 import time
+import random
+import re
+import subprocess
+import random
+import re
+import subprocess
+
 from typing import List, Tuple
 
 NUM_CHANNELS = 32
@@ -101,7 +108,11 @@ def emit_c_header(
     max_torque_nm: float,
     source_desc: str,
 ) -> None:
-    guard = f"{prefix.upper()}_H"
+    safe_prefix = re.sub(r'[^a-zA-Z0-9_]', '_', prefix) or "patient_emg_rom"
+    if safe_prefix[0].isdigit():
+        safe_prefix = f"_{safe_prefix}"
+    guard = f"{safe_prefix.upper()}_H"
+
     lines = [
         "/**",
         f" * @file {os.path.basename(out_path)}",
@@ -114,7 +125,7 @@ def emit_c_header(
         "",
         '#include "fluxmesh_emg_intent_mapper.h"',
         "",
-        f"static const EmgCalibrationROM {prefix}_table = {{",
+        f"static const EmgCalibrationROM {safe_prefix}_table = {{",
         "    .baseline = {",
     ]
     for row_start in range(0, NUM_CHANNELS, 8):
@@ -147,7 +158,8 @@ def emit_c_header(
 
     with open(out_path, "w", encoding="utf-8") as f:
         f.write("\n".join(lines))
-    print(f"[SUCCESS] Generated '{out_path}' (const EmgCalibrationROM {prefix}_table).")
+    print(f"[SUCCESS] Generated '{out_path}' (const EmgCalibrationROM {safe_prefix}_table).")
+
 
 
 def capture_from_uart(port: str, baud: int, duration_sec: float) -> Tuple[List[List[float]], List[List[List[float]]]]:
@@ -338,8 +350,6 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
-
 
 
 
