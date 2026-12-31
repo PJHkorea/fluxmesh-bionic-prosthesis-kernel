@@ -262,7 +262,7 @@ fluxmesh-bionic-prosthesis-kernel/
 
 ---
 
-### tools/generate_topo_rom.py
+### `tools/generate_topo_rom.py`
 
 Offline compiler converting custom CSV or URDF 3D sensor coordinates into a zero-overhead `const` C ROM header (`MeshTopo3D_ROM`):
 
@@ -278,7 +278,6 @@ python3 tools/generate_topo_rom.py --urdf prosthesis_hand.urdf --link-filter tac
 
 # 4) Compile included 5-finger (48-Ch) anatomical prosthesis sample (--cutoff 12.0 isolates fingers)
 python3 tools/generate_topo_rom.py --csv tools/bionic_hand_5finger_48ch.csv --cutoff 12.0 --prefix bionic_hand_rom --out bionic_hand_rom.h
-
 ```
 
 ### `tools/calib_capture.py`
@@ -295,35 +294,38 @@ python3 tools/calib_capture.py --port /dev/ttyUSB0 --baud 921600 --out emg_patie
 
 See **[tools/README.md](tools/README.md)** and **[tools/verify_48ch.c](tools/verify_48ch.c)** for the 48-channel anatomical sensor map and inter-digit isolation details.
 
-
 ---
 
-### Build
+### Build & Verification
 
 > **Warning:** Compile with `-O2` or `-O3`. **Never use `-ffast-math` or `-Ofast`**, as they violate IEEE-754 `NaN` semantics and strip branchless sensor fault guards (`v == v`).
 
- 1. End-to-End Prosthesis Simulation Demo
-`gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/bionic_prosthesis_e2e_demo.c -lm -o e2e_demo && ./e2e_demo`
+```bash
+# 1. End-to-End Prosthesis Simulation Demo
+gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/bionic_prosthesis_e2e_demo.c -lm -o e2e_demo && ./e2e_demo
 
- 2. Adversarial Fault-Injection & WCET Stress Suite
-`gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/safety_stress_test.c -lm -o stress_test && ./stress_test`
+# 2. Adversarial Fault-Injection & WCET Stress Suite
+gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/safety_stress_test.c -lm -o stress_test && ./stress_test
 
- 3. Bare-Metal MCU Firmware Porting Template (Host SIL Verification)
-`gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil`
+# 3. Bare-Metal MCU Firmware Porting Template (Host SIL Verification)
+gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil
 
- 4. sEMG Analog Front-End DSP Unit Test
-`gcc -O3 -std=c11 -Wall -Wextra -Iascending examples/test_emg_dsp.c -lm -o test_emg_dsp && ./test_emg_dsp`
+# 4. sEMG Analog Front-End DSP Unit Test
+gcc -O3 -std=c11 -Wall -Wextra -Iascending examples/test_emg_dsp.c -lm -o test_emg_dsp && ./test_emg_dsp
 
- 5. Actuator Drivetrain & I2t Thermal Protection Unit Test
-`gcc -O3 -std=c11 -Wall -Wextra -Idescending examples/test_actuator_driver.c -lm -o test_act && ./test_act`
+# 5. Actuator Drivetrain & I2t Thermal Protection Unit Test
+gcc -O3 -std=c11 -Wall -Wextra -Idescending examples/test_actuator_driver.c -lm -o test_act && ./test_act
 
- 6. 5-Finger (48-Ch) Anatomical Hand Port (Host SIL Verification)
-`gcc -O3 -std=c11 -Wall -Wextra -I. -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/multi_finger_hand_port.c -lm -o hand_sil && ./hand_sil`
+# 6. 5-Finger (48-Ch) Anatomical Hand Port (Host SIL Verification)
+gcc -O3 -std=c11 -Wall -Wextra -I. -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/multi_finger_hand_port.c -lm -o hand_sil && ./hand_sil
 
- 7. STM32H7 Bare-Metal BSP & Mock CMSIS Register Verification
-`gcc -O3 -std=c11 -Wall -Wextra -Wno-pointer-to-int-cast -I. -Iexamples -Iascending -Ibridge -Idescending examples/test_stm32h7_bsp.c -lm -o test_stm32h7_bsp && ./test_stm32h7_bsp`
+# 7. STM32H7 Bare-Metal BSP & Mock CMSIS Register Verification (requires bionic_hand_rom.h from step 4 above)
+gcc -O3 -std=c11 -Wall -Wextra -Wno-pointer-to-int-cast -I. -Iexamples -Iascending -Ibridge -Idescending examples/test_stm32h7_bsp.c -lm -o test_stm32h7_bsp && ./test_stm32h7_bsp
 
----
+# 8. Optional Patient-Specific sEMG ROM Build (requires emg_patient_rom.h from calib_capture.py)
+arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -DUSE_PATIENT_EMG_ROM -I. -Iascending -Ibridge -Idescending -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c examples/multi_finger_hand_port.c -o hand_patient_m7.o
+```
+
 
 
 ### Documentation & Hardware Integration
