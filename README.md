@@ -262,6 +262,9 @@ gcc -O3 -std=c11 -Wall -Wextra -Iascending examples/test_emg_dsp.c -lm -o test_e
  5. Actuator Drivetrain & I2t Thermal Protection Unit Test
 gcc -O3 -std=c11 -Wall -Wextra -Idescending examples/test_actuator_driver.c -lm -o test_act && ./test_act
 
+ 6. 5-Finger (48-Ch) Anatomical Hand Port (Host SIL Verification)
+gcc -O3 -std=c11 -Wall -Wextra -I. -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/multi_finger_hand_port.c -lm -o hand_sil && ./hand_sil
+
 ---
 
 ### Mathematical Foundations
