@@ -1,4 +1,4 @@
-/* %%writefile prosthesis_mcu_port.c  */
+/* %%writefile prosthesis_mcu_port.c */
 
 
 /**
