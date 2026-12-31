@@ -8,15 +8,15 @@ fluxmesh-bionic-prosthesis-kernel bridges high-level neuromuscular intent decodi
 
 ### System Architecture & Data Flow
 
-The kernel decouples supraspinal motor intent (Ascending) from local tactile spinal reflexes (Descending) across an asynchronous, lock-free boundary (Bridge). This guarantees deterministic O(1) execution and prevents slow or noisy biosignal processing from blocking the 1 kHz actuator reflex loop.
+The kernel decouples supraspinal motor intent (**Ascending**), local tactile spinal reflexes (**Descending Hot Path**), and optional sensory neuro-feedback (**Shadow Path**) across asynchronous, lock-free CRC8 double-buffer boundaries (**Bridges**). This guarantees deterministic O(1) execution and prevents slow biosignal processing or peripheral telemetry/stimulation from blocking the 1 kHz actuator reflex loop.
 
 ```text
 ====================================================================================================
                                  FLUXMESH BIONIC PROSTHESIS KERNEL
 ====================================================================================================
 
-  [ ASCENDING: Motor Intent ]             [ BRIDGE ]               [ DESCENDING: Spinal Reflex ]
-  (100 Hz - 500 Hz Async)           (Lock-Free Isolation)               (1 kHz Hard Real-Time)
+  [ ASCENDING: Motor Intent ]           [ INTENT BRIDGE ]         [ DESCENDING: Spinal Hot Path ]
+  (100 Hz - 500 Hz Async)            (Lock-Free Isolation)             (1 kHz Hard Real-Time)
 
   +-------------------------+                                      +-----------------------------+
 
@@ -35,16 +35,29 @@ The kernel decouples supraspinal motor intent (Ascending) from local tactile spi
                v                                                                  v
   +-------------------------+       +--------------------+         +-----------------------------+
 
-  |  L1 Synergy Mapper      |       |  25-Byte Ping-Pong |         |  Incipient Slip Detector &  |
-  |  - Deadzone Gating      +------>|  Double Buffer     +-------->|  Asymmetric Ratchet Torque  |
-  |  - Mode 0..3 Projection |       |  + CRC8 Integrity  |         |  (Mode 0 Reflex Inhibition) |
+  |  L1 Synergy Mapper      |       | 25-Byte Ping-Pong  |         |  Incipient Slip Detector &  |
+  |  - Deadzone Gating      +------>| Double Buffer      +-------->|  Asymmetric Ratchet Torque  |
+  |  - Mode 0..3 Projection |       | + J1850 CRC8       |         |  (Mode 0 Reflex Inhibition) |
   +-------------------------+       +--------------------+         +--------------+--------------+
                                                                                   |
-                                                                                  v
-                                                                   +-----------------------------+
+                                                                   +--------------+--------------+
 
-                                                                   | Clamped Actuator Torque(Nm) |
-                                                                   +-----------------------------+
+                                                                   |                             |
+                                                                   v                             v
+                                                    +-----------------------------+   +----------+---------+
+
+                                                    | Clamped Actuator Torque(Nm) |   | 16-Byte Shadow     |
+                                                    | (I2t Thermal & Slew Guard)  |   | Ping-Pong + CRC8   |
+                                                    +-----------------------------+   +----------+---------+
+                                                                                                 |
+                                                                      [ SHADOW PATH ]            |
+                                                                      (Out-of-Band Async)        v
+                                                                                      +--------------------+
+
+                                                                                      | Charge-Balanced    |
+                                                                                      | Biphasic TENS      |
+                                                                                      | (<=2.0uC DC Fuse)  |
+                                                                                      +--------------------+
 ====================================================================================================
 ```
 
