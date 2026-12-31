@@ -79,7 +79,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── verify_48ch.c                  # 48-Ch C kernel tangent orthogonality verification
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 12 sequential notebook cells (01_ through 12_)
+    └── README.md                      # 16 sequential notebook cells (01_ through 16_)
 
 
 
