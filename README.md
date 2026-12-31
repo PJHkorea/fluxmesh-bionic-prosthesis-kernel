@@ -73,7 +73,10 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── prosthesis_mcu_port.c                # Bare-metal 1 kHz ISR + __WFI() firmware port template (1-axis)
 │   ├── multi_finger_hand_port.c             # 5-finger 48-Ch bare-metal hand port with delayed thumbing & haptics
 │   ├── stm32h7_bsp_port.c                   # Reference STM32H743/H750 bare-metal BSP (TIM1/8 PWM, D2 DMA, FPU FZ)
-│   └── test_stm32h7_bsp.c                   # Host SIL & mock CMSIS register verification harness for STM32H7 BSP
+│   ├── test_stm32h7_bsp.c                   # Host SIL & mock CMSIS register verification harness for STM32H7 BSP
+│   ├── riscv_bsp_port.c                     # Reference RISC-V RV64GC bare-metal BSP (CLINT 1kHz, PLIC DMA, PWM)
+│   └── test_riscv_bsp.c                     # Host SIL & mock MMIO register verification harness for RISC-V BSP
+
 │
 ├── tools/                             # Offline ROM Compilers & Utilities
 │   ├── README.md                      # 48-Ch anatomical hand layout & cutoff guide
@@ -87,7 +90,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 19 sequential notebook cells (01_ through 23_)
+    └── README.md                      # 23 sequential notebook cells (01_ through 23_)
 
 
 
@@ -236,6 +239,7 @@ fluxmesh-bionic-prosthesis-kernel/
 [PASS] Test 4: DMA ISRs invalidated DCache & copied 32-Ch EMG + 48-Ch Tactile buffers
 [PASS] Test 5: TIM2 1 kHz ISR drove TIM1->CCR2=307/4095 & Haptic Pin HIGH
 ```
+
 ### tools/calib_capture.py
 ```text
 [SELF-TEST] Simulating 32-Ch Patient sEMG Calibration & C Kernel Verification...
@@ -338,6 +342,10 @@ gcc -O3 -std=c11 -Wall -Wextra -Wno-pointer-to-int-cast -I. -Iexamples -Iascendi
 
 # 8. Optional Patient-Specific sEMG ROM Build (requires emg_patient_rom.h from calib_capture.py)
 arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -DUSE_PATIENT_EMG_ROM -I. -Iascending -Ibridge -Idescending -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c examples/multi_finger_hand_port.c -o hand_patient_m7.o
+
+# 9. RISC-V RV64GC Bare-Metal BSP & Mock CLINT/PLIC Verification (requires bionic_hand_rom.h)
+gcc -O3 -std=c11 -Wall -Wextra -I. -Iexamples -Iascending -Ibridge -Idescending examples/test_riscv_bsp.c -lm -o test_riscv_bsp && ./test_riscv_bsp
+
 ```
 
 
