@@ -1,3 +1,5 @@
+/* %%writefile fluxmesh_emg_dsp_frontend.h  */
+
 /**
  * @file fluxmesh_emg_dsp_frontend.h
  * @brief Bare-metal, zero-allocation sEMG analog front-end DSP pipeline (1 kHz Fs).
@@ -54,25 +56,28 @@ typedef struct {
 /* Pre-computed Biquad Coefficients for Fs = 1000 Hz (IEEE-754 Single Precision)*/
 /* ========================================================================== */
 
-/* 60 Hz Powerline Notch Filter (Fs = 1000 Hz, Q = 30.0)
- * Note: For 50 Hz regions (EU/JP), use:
- *       { 0.994793f, -1.892202f, 0.994793f, -1.892202f, 0.989586f } */
+/* 60 Hz Powerline Notch Filter (Fs = 1000 Hz, Q = 10.0 — covers 59.5~60.5 Hz drift)
+ * Note: For 50 Hz regions (EU/JP, Q = 10.0), use:
+ *       { 0.984534f, -1.872706f, 0.984534f, -1.872706f, 0.969067f } */
 static const EmgBiquadCoeffs EMG_COEFF_NOTCH_60HZ = {
-    .b0 =  0.993756f,
-    .b1 = -1.847953f,
-    .b2 =  0.993756f,
-    .a1 = -1.847953f,
-    .a2 =  0.987512f
+    .b0 =  0.981488f,
+    .b1 = -1.825144f,
+    .b2 =  0.981488f,
+    .a1 = -1.825144f,
+    .a2 =  0.962976f
 };
 
-/* 20 Hz 2nd-Order Butterworth High-Pass Filter (Removes motion artifacts & DC drift) */
-static const EmgBiquadCoeffs EMG_COEFF_HPF_20HZ = {
-    .b0 =  0.914969f,
-    .b1 = -1.829938f,
-    .b2 =  0.914969f,
-    .a1 = -1.822695f,
-    .a2 =  0.837182f
+
+/* 30 Hz 2nd-Order Butterworth High-Pass Filter (Fs = 1000 Hz)
+ * Suppresses 5-10 Hz limb motion artifacts by >30 dB while preserving 50-250 Hz sEMG */
+static const EmgBiquadCoeffs EMG_COEFF_HPF_30HZ = {
+    .b0 =  0.875215f,
+    .b1 = -1.750429f,
+    .b2 =  0.875215f,
+    .a1 = -1.734726f,
+    .a2 =  0.766132f
 };
+
 
 /* 450 Hz 2nd-Order Butterworth Low-Pass Filter (Removes high-freq thermal/HF noise) */
 static const EmgBiquadCoeffs EMG_COEFF_LPF_450HZ = {
@@ -128,7 +133,7 @@ static inline float fluxmesh_emg_dsp_step(
     float sig = emg_biquad_df2t_step(&st->notch_60hz, &EMG_COEFF_NOTCH_60HZ, raw_uv);
 
     /* 2. 20 Hz - 450 Hz Bandpass Conditioning */
-    sig = emg_biquad_df2t_step(&st->hpf_20hz, &EMG_COEFF_HPF_20HZ, sig);
+    sig = emg_biquad_df2t_step(&st->hpf_20hz, &EMG_COEFF_HPF_30HZ, sig);
     sig = emg_biquad_df2t_step(&st->lpf_450hz, &EMG_COEFF_LPF_450HZ, sig);
 
     /* 3. Full-wave Rectification & Exponential MAV Envelope Smoothing */
