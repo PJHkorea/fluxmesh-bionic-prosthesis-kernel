@@ -31,7 +31,7 @@ This directory contains **17 sequential notebook cells (`01_` through `17_`)** t
 * **`11_test_actuator_driver.py`** — Compiles and runs the 4-part actuator slew-rate, $I^2t$ stall derating, and Back-EMF PWM test (`test_actuator_driver.c`).
 * **`12_prosthesis_mcu_port.py`** — Writes the full-stack zero-RTOS MCU firmware template and runs host SIL verification as well as ARM Cortex-M7 / RISC-V footprint checks (`~13 KB`).
 
-### Stage 4: Offline 3D Topology Compiler & 48-Ch Hand Check (`13_` – `16_`)
+### Stage 4: Offline 3D Topology Compiler & 48-Ch Hand Check (`13_` – `17_`)
 * **`13_generate_topo_rom.py`** — Writes the dependency-free Python 3D topology compiler (`CSV`/`URDF` to static `const` C ROM).
 * **`14_bionic_hand_5finger_48ch.py`** — Writes the 48-channel anatomical 5-finger sensor coordinate and surface normal table (`CSV`).
 * **`15_compile_48ch_rom.py`** — Compiles the 48-channel CSV with `--cutoff 12.0` inter-digit isolation into a static C ROM header.
