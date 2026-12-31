@@ -155,18 +155,19 @@ fluxmesh-bionic-prosthesis-kernel/
 !arm-none-eabi-size prosth_m7.o && riscv64-unknown-elf-size prosth_rv64.o
 
    text	   data	    bss	    dec	    hex	filename
-   8508	      0	   2536	  11044	   2b24	prosth_m7.o
+   8596	      0	   2536	  11132	   2b7c	prosth_m7.o
    text	   data	    bss	    dec	    hex	filename
-   8860	      0	   2537	  11397	   2c85	prosth_rv64.o
+   8952	      0	   2537	  11489	   2ce1	prosth_rv64.o
    
 ```
 *Bare-metal static memory footprint (`arm-none-eabi-gcc` / `riscv64-unknown-elf-gcc -O3`):*
 
-
 | Target Architecture | Flash (`.text` + `.rodata`) | Initialized (`.data`) | Static SRAM (`.bss`) | Total Footprint |
 | :--- | :---: | :---: | :---: | :---: |
-| **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | `8,508 B` | `0 B` | `2,536 B` | **`11,044 B`** (~10.8 KB) |
-| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | `8,860 B` | `0 B` | `2,537 B` | **`11,397 B`** (~11.1 KB) |
+| **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | `8,596 B` | `0 B` | `2,536 B` | **`11,132 B`** (~10.9 KB) |
+| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | `8,952 B` | `0 B` | `2,537 B` | **`11,489 B`** (~11.2 KB) |
+
+
 
 ---
 
