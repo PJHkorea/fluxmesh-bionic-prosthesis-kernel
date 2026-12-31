@@ -1,4 +1,4 @@
-/* %%writefile prosthesis_mcu_port.c */
+/* %%writefile prosthesis_mcu_port.c  */
 
 /**
  * @file prosthesis_mcu_port.c
@@ -58,12 +58,12 @@ static EmgCalibrationROM g_emg_rom;
 static volatile float g_tact_ping[PROSTH_TACT_CH], g_tact_pong[PROSTH_TACT_CH];
 static volatile float g_emg_ping[PROSTH_EMG_CH], g_emg_pong[PROSTH_EMG_CH];
 static volatile uint8_t g_tact_bank = 0u, g_emg_bank = 0u;
-static volatile bool g_emg_ready = false;
+static volatile uint8_t g_emg_dma_seq = 0u;
 static volatile double g_cmd_torque_nm = 0.0;
 static volatile uint32_t g_wcet_cycles = 0u;
 
 void prosth_tact_dma_isr(void) { g_tact_bank ^= 1u; __asm volatile ("" ::: "memory"); }
-void prosth_emg_dma_isr(void)  { g_emg_bank ^= 1u;  __asm volatile ("" ::: "memory"); g_emg_ready = true; }
+void prosth_emg_dma_isr(void)  { g_emg_bank ^= 1u;  __asm volatile ("" ::: "memory"); g_emg_dma_seq++; }
 
 
 void prosth_1khz_timer_isr(void) {
@@ -160,10 +160,13 @@ int main(void) {
     for (uint16_t i = 0u; i < PROSTH_EMG_CH; ++i) fluxmesh_cell32_init(&g_emg_cells[i]);
     fluxmesh_slip_ctrl_init(&g_slip_ctrl, PROSTH_TORQUE_CAP);
 
+
     /* board_hardware_init(); // Start 1 kHz Timer ISR & Circular ADC DMAs */
+    uint8_t last_emg_seq = 0u;
     while (1) {
-        if (g_emg_ready) {
-            g_emg_ready = false;
+        uint8_t cur_seq = g_emg_dma_seq;
+        if (cur_seq != last_emg_seq) {
+            last_emg_seq = cur_seq;
             prosth_emg_bg_step();
         }
         PROSTH_WFI_SLEEP(); /* Gate CPU clock until next DMA or 1 kHz Timer ISR */
@@ -171,6 +174,7 @@ int main(void) {
     return 0;
 }
 #endif
+
 
 /* ============================================================================
  * Bare-Metal Cross-Compilation & Host SIL Verification Commands
