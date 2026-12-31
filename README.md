@@ -200,6 +200,11 @@ gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/safety
 # 3. Bare-Metal MCU Firmware Porting Template (Host SIL Verification)
 gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil
 
+---
+
+### Mathematical Foundations
+
+For full algebraic derivations, numerical stability bounds, and 3D vector orthogonality proofs, see **[docs/DERIVATION.md](docs/DERIVATION.md)**.
 
 
 
