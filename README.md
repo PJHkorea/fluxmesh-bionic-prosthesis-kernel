@@ -63,7 +63,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── fluxmesh_3d_core.h             # 3D curved surface tangent curl vector rerouter
 │   └── fluxmesh_slip_torque.h         # Sqrt-free incipient slip detector & ratchet compensator
 │
-└── examples/                          # Integration & Verification (Planned)
+└── examples/                          # Integration & Verification
     └── bionic_prosthesis_e2e_demo.c   # End-to-end bare-metal C simulation & HIL test harness
 ```
 
