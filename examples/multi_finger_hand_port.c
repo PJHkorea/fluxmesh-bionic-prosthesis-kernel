@@ -9,6 +9,7 @@
  * @warning Never use -ffast-math or -Ofast (breaks IEEE-754 NaN guards).
  */
 
+
 #include <stdint.h>
 #include <stdbool.h>
 #include "fluxmesh_emg_dsp_frontend.h"
@@ -107,6 +108,7 @@ void prosth_emg_dma_isr(void)  { g_emg_bank ^= 1u;  __asm volatile ("" ::: "memo
 #define HAND_CONTACT_THRESH    8.0f   /* Initial object contact threshold for 50ms haptic pulse */
 #define HAND_THUMB_DELAY_RATIO 0.50f  /* Delayed Thumbing: hold thumb until digits 1..4 reach 50% */
 
+
 void prosth_1khz_timer_isr(void) {
     uint32_t t_start = PROSTH_CYC_NOW();
     const volatile float *t_in = g_tact_bank ? g_tact_ping : g_tact_pong;
@@ -121,7 +123,9 @@ void prosth_1khz_timer_isr(void) {
 
     /* 2. Consume 25-Byte CRC8 Bridge & Evaluate Delayed Thumbing Progress */
     EmgIntentOutput rx;
-    bool valid_cmd = fluxmesh_intent_bridge_consume(&rx, NULL) && (rx.active_mode > 0U) && (rx.active_mode < 4U);
+    bool bridge_ok = fluxmesh_intent_bridge_consume(&rx, NULL);
+    bool valid_cmd = bridge_ok && (rx.active_mode > 0U) && (rx.active_mode < 4U);
+
 
     /* Legacy BioCerve-Hand Feature: Check average grasp progress of Index..Pinky (digits 1..4) */
     float other_progress_sum = 0.0f;
@@ -138,7 +142,6 @@ void prosth_1khz_timer_isr(void) {
     }
     bool thumb_gate_open = (active_other_digits == 0u) ||
                            ((other_progress_sum / (float)active_other_digits) >= HAND_THUMB_DELAY_RATIO);
-
     /* 3. Per-Digit Independent Slip Reflex, Non-Blocking Haptics & I2t PWM Actuation */
     for (uint8_t d = 0u; d < HAND_NUM_DIGITS; ++d) {
         uint16_t off = kDigitSlices[d].start_idx;
@@ -189,9 +192,11 @@ void prosth_1khz_timer_isr(void) {
             g_contact_latched[d] = false; /* Hysteresis reset on release */
         }
 
-        /* Independent Actuator Current & 12-Bit PWM Mapping with I2t Thermal Guard */
+        /* Independent Actuator Current & 12-Bit PWM Mapping with I2t Thermal Guard
+         * Pass NaN on CRC8/sEMG fault (!bridge_ok) for immediate E-Stop; 0.0f on Mode 0 for smooth slew release */
+        float safe_cmd = bridge_ok ? (float)digit_torque_nm : (0.0f / 0.0f);
         ActuatorCommandOutput act_out = fluxmesh_actuator_step(
-            &g_act_state[d], &g_act_rom[d], (float)digit_torque_nm, g_measured_vel_rads[d]
+            &g_act_state[d], &g_act_rom[d], safe_cmd, g_measured_vel_rads[d]
         );
 
         g_cmd_torque_nm[d] = digit_torque_nm;
@@ -213,6 +218,7 @@ void prosth_1khz_timer_isr(void) {
     uint32_t dt = PROSTH_CYC_NOW() - t_start;
     if (dt > g_wcet_cycles) g_wcet_cycles = dt;
 }
+
 
 void prosth_emg_bg_step(void) {
     float clean[HAND_EMG_CH];
