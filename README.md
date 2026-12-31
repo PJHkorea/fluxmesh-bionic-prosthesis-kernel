@@ -79,6 +79,10 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── bionic_hand_5finger_48ch.csv   # 5-finger (48-Ch) anatomical prosthesis 3D sensor layout
 │   └── verify_48ch.c                  # 48-Ch C kernel tangent orthogonality verification
 │
+├── docs/                      # Mathematical Proofs & Hardware Integration Guides
+│   ├── DERIVATION.md          # Algebraic stability proofs & 3D vector orthogonality
+│   └── HARDWARE_BOM.md        # Recommended MCU, coreless DC, AFE & tactile sensor BOM
+│
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
     └── README.md                      # 17 sequential notebook cells (01_ through 17_)
 
