@@ -92,38 +92,39 @@ fluxmesh-bionic-prosthesis-kernel/
 ### Three-Tier Pipeline Details
 
 
-1. Ascending Domain (ascending/)
+1. **Ascending Domain (`ascending/`)**
+   * **Analog Front-End DSP (`fluxmesh_emg_dsp_frontend.h`):** Conditions raw microvolt sEMG samples (`1 kHz` Fs) via a `60 Hz` powerline notch filter, `30–450 Hz` Butterworth bandpass, and scaled MAV envelope rectifier with `NaN`/ADC-rail saturation protection (`-99.0f`).
+   * **Spatial Fault Healing (`fluxmesh_hybrid_test_core.h`):** Detects detached, saturated, or noisy electrodes (`-99.0f` sentinel or IEEE-754 `NaN`) and dynamically reroutes neighboring 2D grid signals without stalling the pipeline.
+   * **Branchless Synergy Projection (`fluxmesh_emg_intent_mapper.h`):**
+     * Normalizes 32-channel sEMG amplitudes in `O(1)` time without runtime division (`inv_span` precomputed in ROM).
+     * Projects normalized muscle activations onto L1-normalized grasp synergies (`0`: Rest/Open, `1`: Power Grasp, `2`: Precision Pinch, `3`: Tripod).
+     * Applies proportional amplitude compensation (`alive_comp`, capped at `2.0×`) when electrodes drop out, and enforces a hard fail-safe cutoff (`target_base_torque_nm = 0.0f`) if surviving channels fall below `EMG_MIN_ALIVE_CHANNELS` (8 channels).
 
-• Spatial Fault Healing (fluxmesh_hybrid_test_core.h): Detects detached, saturated, or noisy electrodes (-99.0f sentinel or IEEE-754 NaN) and dynamically reroutes neighboring 2D grid signals without stalling the pipeline.
-• Branchless Synergy Projection (fluxmesh_emg_intent_mapper.h):
-	• Normalizes 32-channel sEMG amplitudes in O(1) time without runtime division (inv_span precomputed in ROM).
-	• Projects normalized muscle activations onto L1-normalized grasp synergies (0: Rest/Open, 1: Power Grasp, 2: Precision Pinch, 3: Tripod).
-	• Applies proportional amplitude compensation (alive_comp, capped at 2.0×) when electrodes drop out, and enforces a hard fail-safe cutoff (target_base_torque_nm = 0.0f) if surviving channels fall below EMG_MIN_ALIVE_CHANNELS (8 channels).
+2. **Lock-Free Isolation Bridge (`bridge/`)**
+   * **Asynchronous Rate Decoupling (`fluxmesh_intent_bridge.h`):** Safely bridges slower sEMG intent updates (`100–500 Hz`) with the hard real-time `1 kHz` tactile reflex loop without mutexes, spinlocks, or dynamic memory allocation.
+   * **25-Byte Ping-Pong + CRC8:** Guarantees atomic-like packet handoff and validates payload integrity via CRC8 checksums before feeding `EmgIntentOutput` into the descending controller.
 
-2. Lock-Free Isolation Bridge (bridge/)
-
-• Asynchronous Rate Decoupling (fluxmesh_intent_bridge.h): Safely bridges slower sEMG intent updates (100–500 Hz) with the hard real-time 1 kHz tactile reflex loop without mutexes, spinlocks, or dynamic memory allocation.
-• 25-Byte Ping-Pong + CRC8: Guarantees atomic-like packet handoff and validates payload integrity via CRC8 checksums before feeding EmgIntentOutput into the descending controller.
-
-3. Descending Domain (descending/)
-
-• 3D Tangent Curl Rerouting (fluxmesh_3d_core.h): Projects tactile shear/pressure gradients onto precomputed 3D curved surface normals (MeshTopo3D_ROM), routing around damaged tactile cells (isolated).
-• Incipient Slip & Asymmetric Ratchet (fluxmesh_slip_torque.h):
-	• Computes 3D rotational moments ( $\mathbf{r} \times \mathbf{V}$ ) and angular spin ( $\sin^2\theta$ ) without sqrt() or acos().
-	• Applies a fast-grip, slow-release asymmetric ratchet (grip_gain vs. decay_rate < 1.0) to arrest object slip immediately while preventing violent torque spikes.
-• Mode 0 Reflex Inhibition (Control Loop Policy): When the user commands active_mode == 0 (Rest/Open), the integration loop immediately zeroes torque_boost_nm and slip_score so residual ratchet torque never fights voluntary hand opening.
+3. **Descending Domain (`descending/`)**
+   * **3D Tangent Curl Rerouting (`fluxmesh_3d_core.h`):** Projects tactile shear/pressure gradients onto precomputed 3D curved surface normals (`MeshTopo3D_ROM`), routing around damaged tactile cells (`isolated`).
+   * **Incipient Slip & Asymmetric Ratchet (`fluxmesh_slip_torque.h`):**
+     * Computes 3D rotational moments ($\mathbf{r} \times \mathbf{V}$) and angular spin ($\sin^2\theta$) without `sqrt()` or `acos()`.
+     * Applies a fast-grip, slow-release asymmetric ratchet (`grip_gain` vs. `decay_rate < 1.0`) to arrest object slip immediately while preventing violent torque spikes.
+   * **Mode 0 Reflex Inhibition (Control Loop Policy):** When the user commands `active_mode == 0` (Rest/Open), the integration loop immediately zeroes `torque_boost_nm` and `slip_score` so residual ratchet torque never fights voluntary hand opening.
+   * **Drivetrain & $I^2t$ Thermal Guard (`fluxmesh_actuator_driver.h`):** Maps clamped joint torque (`Nm`) to motor phase current (`A`) and hardware timer PWM duty ticks without runtime division, enforcing slew-rate limits, Back-EMF voltage feed-forward, and $I^2t$ coil burnout derating.
 
 ---
 
-###  Real-Time & Safety Guarantees
+### Real-Time & Safety Guarantees
 
 | Property | Kernel Guarantee |
 | :--- | :--- |
 | **Execution Complexity** | Strictly deterministic `O(1)` per tick across fixed 32-Ch / N-Ch loops |
 | **Memory Model** | Zero heap allocation (`malloc`-free), static ROM/RAM structs, 1-clock bank swap ready |
 | **Control Flow** | Branchless arithmetic masking in hot paths to prevent pipeline stalls |
+| **Signal Conditioning** | `60 Hz` powerline notch, `30–450 Hz` bandpass, and IIR delay-line `NaN`/rail reset |
 | **Sensor Fault Tolerance** | Graceful degradation under multi-channel sEMG (`-99.0f`/`NaN`) and tactile cell dropouts |
-| **Actuator Protection** | Dual-stage torque ceiling clamping (`max_torque_nm`) + integral anti-windup |
+| **Actuator Protection** | Dual-stage torque ceiling clamping (`max_torque_nm`), slew-rate limiting, and $I^2t$ thermal derating |
+
 
 ---
 ### examples/bionic_prosthesis_e2e_demo.c
@@ -225,6 +226,12 @@ gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/safety
 
  3. Bare-Metal MCU Firmware Porting Template (Host SIL Verification)
 gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/prosthesis_mcu_port.c -lm -o prosth_sil && ./prosth_sil
+
+ 4. sEMG Analog Front-End DSP Unit Test
+gcc -O3 -std=c11 -Wall -Wextra -Iascending examples/test_emg_dsp.c -lm -o test_emg_dsp && ./test_emg_dsp
+
+ 5. Actuator Drivetrain & I2t Thermal Protection Unit Test
+gcc -O3 -std=c11 -Wall -Wextra -Idescending examples/test_actuator_driver.c -lm -o test_act && ./test_act
 
 ---
 
