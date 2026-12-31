@@ -52,21 +52,25 @@ The kernel decouples supraspinal motor intent (Ascending) from local tactile spi
 
 ```text
 fluxmesh-bionic-prosthesis-kernel/
-├── ascending/                         # [Ascending] sEMG Fault Rerouting & Motor Intent Mapping
-│   ├── fluxmesh_hybrid_test_core.h    # 32-Ch sEMG apoptosis masking & 2D spatial rerouting
-│   └── fluxmesh_emg_intent_mapper.h   # Pure-C L1 synergy normalization & deadzone gating
+├── ascending/                         # Ascending Motor Intent Pipeline
+│   ├── fluxmesh_emg_dsp_frontend.h    # 1 kHz DF2T Biquad DSP (60Hz Notch, 30-450Hz BPF, MAV)
+│   ├── fluxmesh_hybrid_test_core.h    # Layer-1 32-Ch spatial grid filter & apoptosis fault latch
+│   └── fluxmesh_emg_intent_mapper.h   # Division-free L1 muscle-synergy projector & dropout comp
 │
-├── bridge/                            # [Bridge] Asynchronous Lock-Free Domain Isolation
-│   └── fluxmesh_intent_bridge.h       # 25-Byte Ping-Pong double buffer with CRC8 verification
+├── bridge/                            # Inter-Core Synchronization Layer
+│   └── fluxmesh_intent_bridge.h       # Lock-free 25-byte ping-pong double buffer with CRC8
 │
-├── descending/                        # [Descending] 1 kHz 3D Tactile Spinal Reflex Loop
-│   ├── fluxmesh_3d_core.h             # 3D curved surface tangent curl vector rerouter
-│   └── fluxmesh_slip_torque.h         # Sqrt-free incipient slip detector & ratchet compensator
+├── descending/                        # Descending 1 kHz Tactile Reflex & Actuator Layer
+│   ├── fluxmesh_3d_core.h             # Branchless 3D tangent curl (n x G) fault rerouting
+│   ├── fluxmesh_slip_torque.h         # Sqrt-free incipient slip detector & ratchet controller
+│   └── fluxmesh_actuator_driver.h     # Division-free torque-to-PWM mapper & I2t thermal guard
 │
-└── examples/                          # Integration, Verification & MCU Porting
-│   ├── bionic_prosthesis_e2e_demo.c   # 5-phase bare-metal end-to-end simulation harness
-│   ├── safety_stress_test.c           # Adversarial fault-injection & 100k-tick benchmark suite
-│   └── prosthesis_mcu_port.c          # Zero-RTOS ARM Cortex-M / RISC-V firmware template
+├── examples/                          # Verification Harnesses & MCU Porting
+│   ├── bionic_prosthesis_e2e_demo.c   # 5-phase end-to-end simulation (nominal, slip, fault, open)
+│   ├── safety_stress_test.c           # EMI CRC8, dual-domain NaNs, chattering, 100k WCET & gain guards
+│   ├── prosthesis_mcu_port.c          # Zero-RTOS full-stack firmware template (ARM Cortex-M / RISC-V)
+│   ├── test_emg_dsp.c                 # Unit test for 60Hz notch, motion artifact & NaN rail recovery
+│   └── test_actuator_driver.c         # Unit test for slew-rate limiter, I2t derating & Back-EMF PWM
 │
 ├── tools/                             # Offline ROM Compilers & Utilities
 │   ├── README.md                      # 48-Ch anatomical hand layout & cutoff guide
@@ -145,38 +149,38 @@ fluxmesh-bionic-prosthesis-kernel/
 ```
 
 ### examples/prosthesis_mcu_port.c
-*Host Software-in-the-Loop (SIL) verification (`-DHOST_SIL_TEST`):*
-```text
-[SIL PASS] Final OutTorque: 2.66 Nm | SlipScore: 0.0000
-```
 
----
+*Host SIL verification (`-DHOST_SIL_TEST`) and cross-compiled binary footprint (`-O3 -std=c11`, full stack including DSP front-end and I²t actuator driver):*
 
 ```text
-!apt-get update -qq && apt-get install -y -qq gcc-arm-none-eabi gcc-riscv64-unknown-elf
+[SIL PASS] Torque: 2.66 Nm | Current: 2.22 A | PWM: 1361/4095 | Derated: 0
 
-!arm-none-eabi-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending \
-  -mcpu=cortex-m7 -mfpu=fpv5-d16 -mfloat-abi=hard -c prosthesis_mcu_port.c -o prosth_m7.o
-
-!riscv64-unknown-elf-gcc -O3 -std=c11 -Wall -Werror -Iascending -Ibridge -Idescending \
-  -march=rv64gc -mabi=lp64d -c prosthesis_mcu_port.c -o prosth_rv64.o
-
-!arm-none-eabi-size prosth_m7.o && riscv64-unknown-elf-size prosth_rv64.o
-
-   text	   data	    bss	    dec	    hex	filename
-   9008	      0	   3432	  12440	   3098	prosth_m7.o
-   text	   data	    bss	    dec	    hex	filename
-   9438	      0	   3433	  12871	   3247	prosth_rv64.o
-   
+   text    data     bss     dec     hex filename
+   9736       0    3504   13240    33b8 prosth_m7.o
+  10080       0    3509   13589    3515 prosth_rv64.o
 ```
-*Bare-metal static memory footprint (`arm-none-eabi-gcc` / `riscv64-unknown-elf-gcc -O3`):*
-
 
 | Target Architecture | Flash (`.text` + `.rodata`) | Initialized (`.data`) | Static SRAM (`.bss`) | Total Footprint |
 | :--- | :---: | :---: | :---: | :---: |
-| **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | `8,596 B` | `0 B` | `2,536 B` | **`11,132 B`** (~10.9 KB) |
-| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | `8,968 B` | `0 B` | `2,537 B` | **`11,505 B`** (~11.2 KB) |
+| **ARM Cortex-M7** (`-mfpu=fpv5-d16 -mfloat-abi=hard`) | 9,736 B | 0 B | 3,504 B | **13,240 B** (~12.9 KB) |
+| **RISC-V RV64GC** (`-march=rv64gc -mabi=lp64d`) | 10,080 B | 0 B | 3,509 B | **13,589 B** (~13.3 KB) |
 
+
+### Unit Verification Harnesses (`test_emg_dsp.c` & `test_actuator_driver.c`)
+
+```text
+=== FluxMesh sEMG Analog Front-End DSP Verification ===
+[PASS] Test 1: 60 Hz Powerline Hum (500 uV) suppressed -> Output: 0.0070 (Target < 0.25)
+[PASS] Test 2: DC Offset + 5 Hz Motion Artifact suppressed -> Output: 0.2065 (Target < 0.50)
+[PASS] Test 3: 1000 uV MVC Burst (with 60Hz+DC noise) -> Scaled Envelope: 12.97 (Optimal 10..16)
+[PASS] Test 4: NaN/Rail fault isolated (-99.0f) & IIR state recovered cleanly -> 0.0812
+
+=== FluxMesh Actuator Driver & I2t Thermal Protection Verification ===
+[PASS] Test 1: Slew-rate limiter clamped step jump -> Tick 1 Current: 0.50 A (Req: 3.75 A)
+[PASS] Test 2: I2t Thermal Derating active at 1.5s stall -> Throttled Current: 1.55 A (Energy: 14.91 J)
+[PASS] Test 3: Back-EMF Feed-Forward (9.60 V -> 3276/4095 PWM) & Upper Saturation Clamped (4095)
+[PASS] Test 4: NaN immediate E-Stop (0.00 A) & Negative torque ramp-down verified
+```
 
 
 ### tools/verify_48ch.c
