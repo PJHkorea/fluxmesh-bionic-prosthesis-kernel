@@ -1,14 +1,15 @@
 # Google Colab Step-by-Step Verification Track
 
-This directory contains **17 sequential notebook cells (`01_` through `17_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, and 48-channel anatomical ROM verifications on a standard Google Colab CPU runtime.
+This directory contains **19 sequential notebook cells (`01_` through `19_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, and STM32H7 bare-metal BSP register tests on a standard Google Colab CPU runtime.
 
 ## How to Run
 
 1. **Select CPU Runtime:** Open a new Google Colab notebook (`Runtime > Change runtime type > CPU`). No GPU is required.
-2. **Paste Cells in Order (`01_` → `17_`):** Copy each file into its own code cell and run them sequentially.
+2. **Paste Cells in Order (`01_` → `19_`):** Copy each file into its own code cell and run them sequentially.
    * Cells `01_` through `05_`, `08_`, and `10_` emit the core C11 headers into `/content/` via `%%writefile`.
-   * Cells `06_`, `07_`, `09_`, `11_` through `17_` write the test harnesses, topology compiler, sensor layout, and multi-finger hand port, and include commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
+   * Cells `06_`, `07_`, `09_`, and `11_` through `19_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, and STM32H7 bare-metal BSP (`18_` & `19_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
 3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, GCC automatically resolves quoted `#include "..."` headers from the current directory (`/content/`) when uncommenting the build lines at the bottom of the verification cells.
+
 
 
 ## Sequential Cell Guide
@@ -37,6 +38,10 @@ This directory contains **17 sequential notebook cells (`01_` through `17_`)** t
 * **`15_compile_48ch_rom.py`** — Compiles the 48-channel CSV with `--cutoff 12.0` inter-digit isolation into a static C ROM header.
 * **`16_verify_48ch.py`** — Compiles and runs the 48-channel C kernel orthogonality verification (`MaxTangentOrthoErr`).
 * **`17_multi_finger_hand_port.py`** — Writes and runs the full-stack 5-finger (48-Ch) anatomical prosthesis port (`multi_finger_hand_port.c`) with Delayed Thumbing, 50 ms non-blocking haptics, and ARM/RISC-V 5-axis size checks (`~24.3 KB`).
+
+### Stage 5: Reference STM32H7 Bare-Metal BSP & Register Verification (`18_` – `19_`)
+* **`18_stm32h7_bsp_port.py`** — Writes the reference STM32H743/H750 bare-metal Board Support Package (`stm32h7_bsp_port.c`) configuring Cortex-M7 FPU Flush-to-Zero (`FZ`/`DN`), 29.3 kHz 5-axis PWM (`TIM1`/`TIM8`), 1 kHz priority-0 timer (`TIM2`), and dual D2-SRAM circular DMAs (`SPI1`/`SPI2`) with L1 `DCache` invalidation.
+* **`19_test_stm32h7_bsp.py`** — Writes and runs the 5-part mock CMSIS hardware register, DMA double-buffer handoff, and 1 kHz ISR verification harness (`test_stm32h7_bsp.c`).
 
 
 ## Reference Terminal Outputs
@@ -126,3 +131,16 @@ This directory contains **17 sequential notebook cells (`01_` through `17_`)** t
   18036       0    6872   24908    614c hand_m7.o
   18534       0    6885   25419    634b hand_rv64.o
 ```
+
+### 19_test_stm32h7_bsp.py Output (STM32H7 Bare-Metal BSP Verification)
+
+```text
+=== STM32H7 Bare-Metal BSP Verification Suite ===
+
+[PASS] Test 1: Cortex-M7 FPU enabled with FZ=1 (Subnormal stall guard) & DN=1
+[PASS] Test 2: TIM1/TIM8 12-bit PWM (ARR=4095) & TIM2 1 kHz ISR (Priority 0) armed
+[PASS] Test 3: Dual DMAMUX (SPI1=37, SPI2=39) & Double-Buffer DMA Streams active
+[PASS] Test 4: DMA ISRs invalidated DCache & copied 32-Ch EMG + 48-Ch Tactile buffers
+[PASS] Test 5: TIM2 1 kHz ISR drove TIM1->CCR2=307/4095 & Haptic Pin HIGH
+```
+
