@@ -68,11 +68,15 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── safety_stress_test.c           # Adversarial fault-injection & 100k-tick benchmark suite
 │   └── prosthesis_mcu_port.c          # Zero-RTOS ARM Cortex-M / RISC-V firmware template
 │
-└── tools/                             # Offline ROM Compilers & Utilities
-    ├── README.md                      # 48-Ch anatomical hand layout & cutoff guide
-    ├── generate_topo_rom.py           # CSV/URDF 3D sensor mesh -> const C ROM header compiler
-    ├── bionic_hand_5finger_48ch.csv   # 5-finger (48-Ch) anatomical prosthesis 3D sensor layout
-    └── verify_48ch.c                  # 48-Ch C kernel tangent orthogonality verification
+├── tools/                             # Offline ROM Compilers & Utilities
+│   ├── README.md                      # 48-Ch anatomical hand layout & cutoff guide
+│   ├── generate_topo_rom.py           # CSV/URDF 3D sensor mesh -> const C ROM header compiler
+│   ├── bionic_hand_5finger_48ch.csv   # 5-finger (48-Ch) anatomical prosthesis 3D sensor layout
+│   └── verify_48ch.c                  # 48-Ch C kernel tangent orthogonality verification
+│
+└── colab/                             # Step-by-Step Google Colab Reproduction Track
+    └── README.md                      # 12 sequential notebook cells (01_ through 12_)
+
 
 
 
