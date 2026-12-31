@@ -65,13 +65,15 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── fluxmesh_slip_torque.h         # Sqrt-free incipient slip detector & ratchet controller
 │   └── fluxmesh_actuator_driver.h     # Division-free torque-to-PWM mapper & I2t thermal guard
 │
-├── examples/                          # Verification Harnesses & MCU Porting
-│   ├── bionic_prosthesis_e2e_demo.c   # 5-phase end-to-end simulation (nominal, slip, fault, open)
-│   ├── safety_stress_test.c           # EMI CRC8, dual-domain NaNs, chattering, 100k WCET & gain guards
-│   ├── prosthesis_mcu_port.c          # Zero-RTOS full-stack firmware template (ARM Cortex-M / RISC-V)
-│   ├── multi_finger_hand_port.c       # 5-finger 48-Ch anatomical hand port w/ Delayed Thumbing (~24.3 KB)
-│   ├── test_emg_dsp.c                 # Unit test for 60Hz notch, motion artifact & NaN rail recovery
-│   └── test_actuator_driver.c         # Unit test for slew-rate limiter, I2t derating & Back-EMF PWM
+├── examples/
+│   ├── bionic_prosthesis_e2e_demo.c         # End-to-end 32-Ch sEMG + 16-Ch 3D tactile closed-loop SIL demo
+│   ├── safety_stress_test.c                 # Adversarial EMI corruption, NaN cascade & 100k-tick benchmark
+│   ├── test_emg_dsp.c                       # sEMG analog front-end DSP verification (Notch, BPF, MAV, Faults)
+│   ├── test_actuator_driver.c               # Slew-rate limiter, I²t thermal derating & Back-EMF verification
+│   ├── prosthesis_mcu_port.c                # Bare-metal 1 kHz ISR + __WFI() firmware port template (1-axis)
+│   ├── multi_finger_hand_port.c             # 5-finger 48-Ch bare-metal hand port with delayed thumbing & haptics
+│   ├── stm32h7_bsp_port.c                   # Reference STM32H743/H750 bare-metal BSP (TIM1/8 PWM, D2 DMA, FPU FZ)
+│   └── test_stm32h7_bsp.c                   # Host SIL & mock CMSIS register verification harness for STM32H7 BSP
 │
 ├── tools/                             # Offline ROM Compilers & Utilities
 │   ├── README.md                      # 48-Ch anatomical hand layout & cutoff guide
@@ -84,7 +86,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 17 sequential notebook cells (01_ through 17_)
+    └── README.md                      # 19 sequential notebook cells (01_ through 19_)
 
 
 
@@ -221,7 +223,16 @@ fluxmesh-bionic-prosthesis-kernel/
 [48-CH HAND PASS] Nodes=48 | MaxTangentOrthoErr=2.78e-17
 ```
 
+### examples/test_stm32h7_bsp.c
+```text
+=== STM32H7 Bare-Metal BSP Verification Suite ===
 
+[PASS] Test 1: Cortex-M7 FPU enabled with FZ=1 (Subnormal stall guard) & DN=1
+[PASS] Test 2: TIM1/TIM8 12-bit PWM (ARR=4095) & TIM2 1 kHz ISR (Priority 0) armed
+[PASS] Test 3: Dual DMAMUX (SPI1=37, SPI2=39) & Double-Buffer DMA Streams active
+[PASS] Test 4: DMA ISRs invalidated DCache & copied 32-Ch EMG + 48-Ch Tactile buffers
+[PASS] Test 5: TIM2 1 kHz ISR drove TIM1->CCR2=307/4095 & Haptic Pin HIGH
+```
 ---
 
 ### tools/generate_topo_rom.py
@@ -268,6 +279,9 @@ See **[tools/README.md](tools/README.md)** and **[tools/verify_48ch.c](tools/ver
 
  6. 5-Finger (48-Ch) Anatomical Hand Port (Host SIL Verification)
 `gcc -O3 -std=c11 -Wall -Wextra -I. -Iascending -Ibridge -Idescending -DHOST_SIL_TEST examples/multi_finger_hand_port.c -lm -o hand_sil && ./hand_sil`
+
+ 7. STM32H7 Bare-Metal BSP & Mock CMSIS Register Verification
+`gcc -O3 -std=c11 -Wall -Wextra -Wno-pointer-to-int-cast -I. -Iexamples -Iascending -Ibridge -Idescending examples/test_stm32h7_bsp.c -lm -o test_stm32h7_bsp && ./test_stm32h7_bsp`
 
 ---
 
