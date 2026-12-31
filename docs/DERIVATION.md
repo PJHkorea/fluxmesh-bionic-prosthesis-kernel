@@ -81,7 +81,7 @@ where $\mathbb{I}_{\text{topo\textunderscore stable}} \in \{0, 1\}$ is a branchl
 
 ### 4.1 Division-Free L1 Muscle Synergy Projection (`fluxmesh_emg_intent_mapper.h`)
 
-To decode multi-channel neuromuscular intent in deterministic $O(1)$ time without runtime division or external ML solvers, per-channel rest baselines ($b_i$) and inverse MVC spans ($\alpha_i = 1 / (\text{MVC}_i - b_i)$) are precomputed in ROM. At runtime, each surviving electrode ($i \in \mathcal{A}$, where $v_i = v_i$ and $v_i > -90.0$) is normalized and clamped to $[0, 1.5]$:
+To decode multi-channel neuromuscular intent in deterministic $O(1)$ time without runtime division or external ML solvers, per-channel rest baselines ($b_i$) and inverse MVC spans ( $\alpha_i = 1 / (\text{MVC}_i - b_i)$ ) are precomputed in ROM. At runtime, each surviving electrode ($i \in \mathcal{A}$, where $v_i = v_i$ and $v_i > -90.0$) is normalized and clamped to $[0, 1.5]$:
 
 $$\hat{e}_i = \mathbb{I}(i \in \mathcal{A}) \cdot \text{clamp}\Big((|v_i| - b_i)\alpha_i,\, 0.0,\, 1.5\Big)$$
 
