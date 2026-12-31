@@ -115,3 +115,15 @@ fluxmesh-bionic-prosthesis-kernel/
 [Tick 390] Seq:390 | Mode:0 | Alive:26/32 | SlipScore:0.000 | Boost:0.00 | OutTorque:0.00 Nm
 [Tick 450] Seq:399 | Mode:0 | Alive: 6/32 | SlipScore:0.000 | Boost:0.00 | OutTorque:0.00 Nm
 ```
+
+
+
+### Build & Quick Start
+
+> **Warning:** Compile with `-O2` or `-O3`. **Never use `-ffast-math` or `-Ofast`**, as they violate IEEE-754 `NaN` semantics and strip branchless sensor fault guards (`v == v`).
+
+```bash
+gcc -O3 -std=c11 -Wall -Wextra -Iascending -Ibridge -Idescending examples/bionic_prosthesis_e2e_demo.c -lm -o e2e_demo
+./e2e_demo
+```
+
