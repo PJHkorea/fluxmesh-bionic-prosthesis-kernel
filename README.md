@@ -79,9 +79,9 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── bionic_hand_5finger_48ch.csv   # 5-finger (48-Ch) anatomical prosthesis 3D sensor layout
 │   └── verify_48ch.c                  # 48-Ch C kernel tangent orthogonality verification
 │
-├── docs/                      # Mathematical Proofs & Hardware Integration Guides
-│   ├── DERIVATION.md          # Algebraic stability proofs & 3D vector orthogonality
-│   └── HARDWARE_BOM.md        # Recommended MCU, coreless DC, AFE & tactile sensor BOM
+├── docs/                              # Mathematical Proofs & Hardware Integration Guides
+│   ├── DERIVATION.md                  # Algebraic stability proofs & 3D vector orthogonality
+│   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
     └── README.md                      # 17 sequential notebook cells (01_ through 17_)
@@ -271,9 +271,9 @@ See **[tools/README.md](tools/README.md)** and **[tools/verify_48ch.c](tools/ver
 
 ---
 
-### Mathematical Foundations
+### Documentation & Hardware Integration
 
-For full algebraic derivations, numerical stability bounds, and 3D vector orthogonality proofs, see **[docs/DERIVATION.md](docs/DERIVATION.md)**.
-
+* **Mathematical Foundations (`docs/DERIVATION.md`):** Full algebraic derivations, numerical stability bounds, Padé [1/2] impulse gating, and 3D vector orthogonality proofs.
+* **Recommended Hardware BOM (`docs/HARDWARE_BOM.md`):** Reference hardware architecture (STM32H7 / RISC-V MCU, 100:1 backdrivable planetary coreless DC actuators, Intan RHD2132 32-Ch sEMG AFE, 48-Ch 3D tactile sensors) and bare-metal porting checklist.
 
 
