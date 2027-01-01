@@ -32,7 +32,7 @@
 #define TENS_CONTACT_THRESH       8.0f    /* Minimum tactile pressure to initiate feedback */
 #define TENS_PRESSURE_FULL_SCALE  60.0f   /* Tactile pressure mapping to 15.0 mA */
 #define TENS_NET_CHARGE_FUSE_UC   2.0f    /* Max allowed DC charge imbalance (2.0 uC) */
-#define TENS_BLANKING_HOLD_MS     4U      /* Post-pulse sEMG artifact blanking window (4 ms) */
+#define TENS_BLANKING_HOLD_MS     5U      /* Post-pulse sEMG artifact blanking window (4 ms) */
 
 /* 16-Byte Word-Aligned Shadow Telemetry Packet (Zero HardFault risk on Cortex-M/RISC-V) */
 typedef struct __attribute__((aligned(4))) {
