@@ -7,6 +7,9 @@ fluxmesh-bionic-prosthesis-kernel bridges high-level neuromuscular intent decodi
 
 
 ### System Architecture & Data Flow
+> **Hardware-Agnostic & Cost-Accessible by Design:**  
+> FluxMesh decouples clinical-grade 1 kHz spinal control from expensive proprietary hardware. By embedding software-level DSP conditioning, 3D tangential slip reconstruction from 1D pressure gradients ($\vec{n} \times \vec{G}$), and $I^2t$ actuator protection directly into zero-dependency C11, the exact same kernel scales seamlessly from **sub-$200 maker prototypes** (1D Velostat + STM32G4/RP2350) to **high-end clinical prostheses** (3-axis tactile arrays + STM32H7/RISC-V)—requiring only ROM table updates without modifying a single line of kernel code. See **[docs/HARDWARE_BOM.md](docs/HARDWARE_BOM.md)** for both Tier 1 and Tier 2 builds.
+
 
 The kernel decouples supraspinal motor intent (**Ascending**), local tactile spinal reflexes (**Descending Hot Path**), and optional sensory neuro-feedback (**Shadow Path**) across asynchronous, lock-free CRC8 double-buffer boundaries (**Bridges**). This guarantees deterministic O(1) execution and prevents slow biosignal processing or peripheral telemetry/stimulation from blocking the 1 kHz actuator reflex loop.
 
