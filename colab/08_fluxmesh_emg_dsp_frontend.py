@@ -119,6 +119,7 @@ static inline float emg_biquad_df2t_step(
  * @param raw_uv  Raw AC sEMG sample from ADC DMA buffer (in microvolts).
  * @return        Scaled MAV envelope (normalized to FluxMesh dynamic range) on valid input, or -99.0f on rail fault/NaN.
  */
+
 static inline float fluxmesh_emg_dsp_step(
     EmgChannelDspState* const st,
     float raw_uv
@@ -142,6 +143,33 @@ static inline float fluxmesh_emg_dsp_step(
 
     return st->mav_env * EMG_DSP_UV_TO_KERNEL_SCALE;
 }
+
+/* Recommended post-stimulus blanking hold-off window (verified >= 4 ms against 50 Hz TENS) */
+#define EMG_DSP_TENS_BLANKING_MS 5U
+
+/**
+ * @brief Processes 1 raw ADC sample with hardware/shadow-path TENS blanking interlock.
+ *        Freezes IIR delay lines (z1, z2) and MAV envelope during active blanking windows
+ *        to prevent capacitive discharge tails from triggering false grasp synergies.
+ *
+ * @param st              Pointer to persistent per-channel DSP filter state.
+ * @param raw_uv          Raw AC sEMG sample from ADC DMA buffer (in microvolts).
+ * @param blanking_active 1-bit blanking interlock flag (true during TENS pulse + hold-off).
+ * @return                Scaled MAV envelope (held constant during blanking) or -99.0f on fault.
+ */
+static inline float fluxmesh_emg_dsp_step_gated(
+    EmgChannelDspState* const st,
+    float raw_uv,
+    bool blanking_active
+) {
+    /* [BLANKING INTERLOCK] Hold previous envelope & protect IIR states during TENS discharge */
+    if (blanking_active) {
+        return st->mav_env * EMG_DSP_UV_TO_KERNEL_SCALE;
+    }
+
+    return fluxmesh_emg_dsp_step(st, raw_uv);
+}
+
 
 
 #endif /* FLUXMESH_EMG_DSP_FRONTEND_H */
