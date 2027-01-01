@@ -477,7 +477,7 @@ int main(void) {
     printf("[PASS] Scenario 3: Battery Hysteresis Recovery (%u mV >= 3450 mV) auto-restored HV & TENS\n",
            g_bms.vbat_mv);
 
-    /* [SCENARIO 4] 30 ms Galvani Link Watchdog Timeout */
+    /* [SCENARIO 4] 30 ms Galvanic Link Watchdog Timeout */
     for (uint32_t t = 0U; t <= (TENS_SHADOW_TIMEOUT_MS + 2U); ++t) {
         out = submcu_tick_1khz_isr(&g_tens, &g_bms);
     }
