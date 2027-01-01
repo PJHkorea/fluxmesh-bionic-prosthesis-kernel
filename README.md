@@ -23,48 +23,51 @@ The kernel decouples supraspinal motor intent (**Ascending**), local tactile spi
 
   +-------------------------+                                      +-----------------------------+
 
-  |  32-Ch sEMG Sensor Grid |<- - - - - - - - - - - - - - - - - -+ |   N-Ch 3D Tactile Array     |
-  +------------+------------+     (1-bit sEMG Blanking Flag)     | +--------------+--------------+
+  |  32-Ch sEMG Sensor Grid |                                      |   N-Ch 3D Tactile Array     |
+  +------------+------------+                                      +--------------+--------------+
+
+               |                                                                  |
+               v                                                                  v
+  +-------------------------+                                      +-----------------------------+
+
+  |  DF2T DSP + 5ms Hold    |<- - - - - - - - - - - - - - - - - -+ |  3D Tangent Curl Rerouter   |
+  | (Notch, BPF, MAV Guard) |     (1-bit sEMG Blanking Flag)     | | (Surface Normal Projection) |
+  +------------+------------+                                    | +--------------+--------------+
 
                |                                                 |                |
                v                                                 |                v
   +-------------------------+                                    | +-----------------------------+
 
-  |  Fault Isolation &      |                                    | |  3D Tangent Curl Rerouter   |
-  |  2D Spatial Rerouting   |                                    | | (Surface Normal Projection) |
-  +------------+------------+                                    | +--------------+--------------+
+  |  Fault Isolation &      |                                    | |  Dual-Mode Slip Detector &  |
+  |  2D Spatial Rerouting   |                                    | |  Anti-Crush Ratchet Torque  |
+  +------------+------------+                                    | | (Mode 0 Reflex Inhibition)  |
 
-               |                                                 |                |
-               v                                                 |                v
-  +-------------------------+       +--------------------+       | +-----------------------------+
+               |                                                 | +--------------+--------------+
+               v                                                 |                |
+  +-------------------------+       +--------------------+       |   +------------+------------+
 
-  |  L1 Synergy Mapper      |       | 25-Byte Ping-Pong  |       | |  Incipient Slip Detector &  |
-  |  - Deadzone Gating      +------>| Double Buffer      +-------+>|  Asymmetric Ratchet Torque  |
-  |  - Mode 0..3 Projection |       | + J1850 CRC8       |       | |  (Mode 0 Reflex Inhibition) |
-  +-------------------------+       +--------------------+       | +--------------+--------------+
+  |  L1 Synergy Mapper      |       | 25-Byte Ping-Pong  |       |   |                         |
+  |  - Deadzone Gating      +------>| Double Buffer      +-------+-->v                         v
+  |  - Mode 0..3 Projection |       | + J1850 CRC8       |       | +-----------------+ +-------+--------------+
+  +-------------------------+       +--------------------+       | | Clamped PWM     | | 16-Byte Shadow Link  |
 
-                                                                 |                |
-                                                                 |   +------------+------------+
+                                                                 | | (I2t & Slew)    | | (CRC8 + 30ms WDT)    |
+                                                                 | +-----------------+ +-------+--------------+
 
-                                                                 |   |                         |
-                                                                 |   v                         v
-                                                    +------------+---+----+       +------------+---------+
+                                                                 |                             |
+                                                                 |   [ SHADOW PATH (Sub-MCU) ] v
 
-                                                    | Clamped Actuator    |       | 16-Byte Shadow       |
-                                                    | Torque (Nm) & PWM   |       | Ping-Pong + CRC8     |
-                                                    | (I2t & Slew Guard)  |       +------------+---------+
-                                                    +---------------------+                    |
-                                                                     [ SHADOW PATH (Optional) ]|
-                                                                     (Out-of-Band / Sub-MCU)   v
-                                                                                  +------------+---------+
+                                                                 |   (Galvanically Isolated)   |
+                                                                 |                     +-------+--------------+
 
-                                                                                  | Charge-Balanced      |
-                                                                                  | Biphasic TENS        |
-                                                                                  | (<= 2.0 uC DC Fuse)  |
-                                                                                  +------------+---------+
-                                                                                               |
+                                                                 |                     | Biphasic TENS Engine |
+                                                                 |                     | (<=2uC Fuse, UVLO)   |
+                                                                 |                     +-------+--------------+
+
+                                                                 |                             |
                                                                  +- - - - - - - - - - - - - - -+
 ====================================================================================================
+
 
 ```
 
