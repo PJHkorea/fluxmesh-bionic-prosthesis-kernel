@@ -63,7 +63,7 @@ This guarantees that rerouted signal vectors remain strictly confined to the 3D 
 To prevent blind spots across different physical slip regimes without invoking `sqrt()` or `acos()`, the controller evaluates two orthogonal, square-root-free slip metrics in a single $O(1)$ pass: **rotational moment curl** (for eccentric/twisting slip) and **net translational shear** (for uniform gravity-aligned downward slip).
 
 ### 3.1 Rotational Moment & Translational Shear Summation
-On symmetric geometries under twisting loads, direct vector summation cancels out ($\sum \vec{V}_i \to \vec{0}$), whereas under pure vertical gravity slip, all tangent vectors align downward ($-\hat{z}$), leaving rotational angular spin near zero ($\sin^2\theta \to 0$). Therefore, both aggregates are computed simultaneously across active sensors ($a_i = \mathbb{I}(\neg\text{isolated}_i)$):
+On symmetric geometries under twisting loads, direct vector summation cancels out ($\sum \vec{V}_i \to \vec{0}$), whereas under pure vertical gravity slip, all tangent vectors align downward ($-\hat{z}$), leaving rotational angular spin near zero ($\sin^2\theta \to 0$). Therefore, both aggregates are computed simultaneously across active sensors ( $a_i = \mathbb{I}(\neg\text{isolated}_i)$ ) :
 
 $$\vec{M}_t = \sum_{i=0}^{N-1} a_i \cdot (\vec{r}_i \times \vec{V}_{\text{curl}, i}), \qquad \vec{T}_t = \sum_{i=0}^{N-1} a_i \cdot \vec{V}_{\text{curl}, i}$$
 
@@ -78,7 +78,7 @@ $$
 S_{\text{rot}} = \mathbb{I}_{\text{topo\textunderscore stable}} \cdot \mathbb{I}(\|\vec{M}_t\|^2 \ge M_{\min}^2) \cdot \left(\sin^2\theta + 0.25 \cdot \text{surge}\right)
 $$
 
-2. **Translational Slip Metric ($S_{\text{trans}}$) with Deceleration Cutoff:** To arrest vertical gravity creep while preventing over-crushing deformable objects once slip deceleration begins, translational boost is gated by a branchless hysteresis check ($\|\vec{T}_t\|^2 \ge 0.99 \|\vec{T}_{t-1}\|^2$):
+2. **Translational Slip Metric ($S_{\text{trans}}$) with Deceleration Cutoff:** To arrest vertical gravity creep while preventing over-crushing deformable objects once slip deceleration begins, translational boost is gated by a branchless hysteresis check ($\|\vec{T}_t\|^2 \ge 0.99 \|\vec{T}\_{t-1}\|^2$):
 
 $$
 \mathbb{I}_{\text{trans}} = \mathbb{I}_{\text{topo\textunderscore stable}} \cdot \mathbb{I}(\|\vec{T}_t\|^2 > \theta_{\text{trans}}^2) \cdot \mathbb{I}(\|\vec{T}_t\|^2 \ge 0.99 \|\vec{T}_{t-1}\|^2)
