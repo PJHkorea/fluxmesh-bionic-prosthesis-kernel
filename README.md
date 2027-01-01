@@ -405,6 +405,9 @@ gcc -O3 -std=c11 -Wall -Wextra -I. -Iexamples -Iascending -Ibridge -Idescending 
 # 10. [Optional Extension] Charge-Balanced Biphasic TENS Sensory Feedback Interlock
 gcc -O3 -std=c11 -Wall -Wextra examples/sensory_feedback_port.c -lm -o tens_sil && ./tens_sil
 
+# 11. Nonlinear Physical Plant & Gravity-Aligned Translational Slip Verification
+gcc -O3 -std=c11 -Wall -Wextra -Idescending examples/test_gravity_slip.c -lm -o test_gravity_slip && ./test_gravity_slip
+
 ```
 
 
