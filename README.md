@@ -123,7 +123,7 @@ fluxmesh-bionic-prosthesis-kernel/
 
 
 1. **Ascending Domain (`ascending/`)**
-   * **Analog Front-End DSP (`fluxmesh_emg_dsp_frontend.h`):** Conditions raw microvolt sEMG samples (`1 kHz` Fs) via a `60 Hz` powerline notch filter, `30–450 Hz` Butterworth bandpass, and scaled MAV envelope rectifier with `NaN`/ADC-rail saturation protection (`-99.0f`).
+   * **Analog Front-End DSP (`fluxmesh_emg_dsp_frontend.h`):** Conditions raw microvolt sEMG samples (`1 kHz` Fs) via a `60 Hz` powerline notch filter, `30–450 Hz` Butterworth bandpass, and scaled MAV envelope rectifier with `NaN`/ADC-rail saturation protection (`-99.0f`) and a `5 ms` sample-and-hold TENS blanking interlock (`fluxmesh_emg_dsp_step_gated`).
    * **Spatial Fault Healing (`fluxmesh_hybrid_test_core.h`):** Detects detached, saturated, or noisy electrodes (`-99.0f` sentinel or IEEE-754 `NaN`) and dynamically reroutes neighboring 2D grid signals without stalling the pipeline.
    * **Branchless Synergy Projection (`fluxmesh_emg_intent_mapper.h`):**
      * Normalizes 32-channel sEMG amplitudes in `O(1)` time without runtime division (`inv_span` precomputed in ROM).
@@ -137,10 +137,11 @@ fluxmesh-bionic-prosthesis-kernel/
 3. **Descending Domain (`descending/`)**
    * **3D Tangent Curl Rerouting (`fluxmesh_3d_core.h`):** Projects tactile shear/pressure gradients onto precomputed 3D curved surface normals (`MeshTopo3D_ROM`), routing around damaged tactile cells (`isolated`).
    * **Incipient Slip & Asymmetric Ratchet (`fluxmesh_slip_torque.h`):**
-     * Computes 3D rotational moments ($\mathbf{r} \times \mathbf{V}$) and angular spin ($\sin^2\theta$) without `sqrt()` or `acos()`.
+     * Computes 3D rotational moments ($\mathbf{r} \times \mathbf{V}$), angular spin ($\sin^2\theta$), and gravity-aligned translational shear summation ($\sum \mathbf{V}$) with deceleration anti-crush gating without `sqrt()` or `acos()`.
      * Applies a fast-grip, slow-release asymmetric ratchet (`grip_gain` vs. `decay_rate < 1.0`) to arrest object slip immediately while preventing violent torque spikes.
    * **Mode 0 Reflex Inhibition (Control Loop Policy):** When the user commands `active_mode == 0` (Rest/Open), the integration loop immediately zeroes `torque_boost_nm` and `slip_score` so residual ratchet torque never fights voluntary hand opening.
    * **Drivetrain & $I^2t$ Thermal Guard (`fluxmesh_actuator_driver.h`):** Maps clamped joint torque (`Nm`) to motor phase current (`A`) and hardware timer PWM duty ticks without runtime division, enforcing slew-rate limits, Back-EMF voltage feed-forward, and $I^2t$ coil burnout derating.
+
 
 ---
 
