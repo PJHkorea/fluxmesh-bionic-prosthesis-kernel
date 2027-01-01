@@ -129,17 +129,17 @@ On the descending consumer side, voluntary hand opening (`active_mode == 0`) or 
 
 ### 5.1 Direct Form II Transposed (DF2T) Biquad IIR Conditioning (`fluxmesh_emg_dsp_frontend.h`)
 
-To condition raw microvolt sEMG signals ($F_s = 1\text{ kHz}$) with minimal SRAM state (2 delay registers per stage) and high numerical stability on 32-bit FPU hardware, each channel cascades a 60 Hz powerline notch filter ($Q = 30$) and a 2nd-order Butterworth bandpass filter ($30\text{–}450\text{ Hz}$) using **Direct Form II Transposed (DF2T)** difference equations:
+To condition raw microvolt sEMG signals ($F_s = 1\text{ kHz}$) with minimal SRAM state (2 delay registers per stage) and high numerical stability on 32-bit FPU hardware, each channel cascades a 60 Hz powerline notch filter ($Q = 10$, covering $59.5\text{–}60.5\text{ Hz}$ grid drift) and a 2nd-order Butterworth bandpass filter ($30\text{–}450\text{ Hz}$) using **Direct Form II Transposed (DF2T)** difference equations:
 
 $$y[n] = b_0 x[n] + z_1[n-1]$$
 
 $$z_1[n] = b_1 x[n] - a_1 y[n] + z_2[n-1], \qquad z_2[n] = b_2 x[n] - a_2 y[n]$$
 
-To prevent limit-cycle oscillation or persistent state corruption after an ADC rail fault ($|x[n]| > 5000\ \mu\text{V}$) or IEEE-754 `NaN` injection, the delay registers are deterministically reset ($z_1 \leftarrow 0, z_2 \leftarrow 0$) and the stage emits the `-99.0f` isolation sentinel. Valid bandpass outputs are rectified and smoothed via a single-pole exponential Mean Absolute Value (MAV) envelope follower ($\alpha = 0.05$).
+To prevent limit-cycle oscillation or persistent state corruption after an ADC rail fault ($|x[n]| > 5000\ \mu\text{V}$) or IEEE-754 `NaN` injection, the delay registers are deterministically reset ($z_1 \leftarrow 0, z_2 \leftarrow 0$) and the stage emits the `-99.0f` isolation sentinel. Valid bandpass outputs are rectified and smoothed via a single-pole exponential Mean Absolute Value (MAV) envelope follower ($\alpha = 0.05$). Additionally, during active TENS sensory feedback pulses and their capacitive discharge window ($T_{\text{blank}} = 5\text{ ms}$ via `fluxmesh_emg_dsp_step_gated`), both the IIR delay states and MAV envelope are frozen (zero-order hold) to prevent stimulation tails from triggering false grasp synergies.
 
 ### 5.2 Division-Free Drivetrain Mapping & $I^2t$ Thermal Integration (`fluxmesh_actuator_driver.h`)
 
-To convert clamped joint torque commands ($\tau_{\text{cmd}}$) into hardware timer PWM compare ticks without runtime floating-point division, inverse drivetrain constants ($\kappa_I = \frac{1}{K_t \cdot N_{\text{gear}} \cdot \eta}$ and $\kappa_{\text{PWM}} = \frac{\text{ARR}_{\max}}{V_{\text{bus}}}$) are precomputed in ROM:
+To convert clamped joint torque commands ($\tau_{\text{cmd}}$) into hardware timer PWM compare ticks without runtime floating-point division, inverse drivetrain constants ($\kappa_I = \frac{1}{K_t \cdot N_{\text{gear}} \cdot \eta}$ and $\kappa_{\text{PWM}} = \frac{\text{ARR}\_{\max}}{V_{\text{bus}}}$) are precomputed in ROM:
 
 $$I_{\text{req}} = \text{clamp}\big(\tau_{\text{cmd}} \cdot \kappa_I,, 0.0,, I_{\text{peak}}\big), \qquad I_k = I_{k-1} + \text{clamp}\big(I_{\text{req}} - I_{k-1},, -\Delta I_{\max},, +\Delta I_{\max}\big)$$
 
@@ -150,3 +150,4 @@ $$E_{\text{th}, k} = \max\Big(0.0,, E_{\text{th}, k-1} + \big(I_k^2 - I_{\text{c
 When $E_{\text{th}, k}$ exceeds $80\%$ of the winding thermal capacity $C_{\text{th}}$, current is linearly derated toward $I_{\text{cont}}$ to prevent coil burnout under prolonged stall. Finally, armature voltage feed-forward compensates Back-EMF ($K_e \omega$) prior to PWM duty scaling:
 
 $$V_{\text{cmd}} = I_k R + K_e \omega, \qquad \text{PWM}_{\text{ticks}} = \left\lfloor \text{clamp}\big(V_{\text{cmd}} \cdot \kappa_{\text{PWM}},, 0.0,, \text{ARR}_{\max}\big) \right\rfloor$$
+
