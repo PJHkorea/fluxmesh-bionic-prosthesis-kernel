@@ -87,12 +87,13 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── safety_stress_test.c                 # Adversarial EMI corruption, NaN cascade & 100k-tick benchmark
 │   ├── test_emg_dsp.c                       # sEMG analog front-end DSP verification (Notch, BPF, MAV, Faults)
 │   ├── test_actuator_driver.c               # Slew-rate limiter, I²t thermal derating & Back-EMF verification
+│   ├── test_gravity_slip.c                  # Closed-loop nonlinear plant sweep (backlash, stiction & gravity slip)
 │   ├── prosthesis_mcu_port.c                # Bare-metal 1 kHz ISR + __WFI() firmware port template (1-axis)
 │   ├── multi_finger_hand_port.c             # 5-finger 48-Ch bare-metal hand port with delayed thumbing & haptics
 │   ├── stm32h7_bsp_port.c                   # Reference STM32H743/H750 bare-metal BSP (TIM1/8 PWM, D2 DMA, FPU FZ)
 │   ├── test_stm32h7_bsp.c                   # Host SIL & mock CMSIS register verification harness for STM32H7 BSP
 │   ├── riscv_bsp_port.c                     # Reference RISC-V RV64GC bare-metal BSP (CLINT 1kHz, PLIC DMA, PWM)
-│   └── test_riscv_bsp.c                     # Host SIL & mock MMIO register verification harness for RISC-V BSP
+│   ├── test_riscv_bsp.c                     # Host SIL & mock MMIO register verification harness for RISC-V BSP
 │   └── sensory_feedback_port.c              # [Optional Extension] Charge-balanced biphasic TENS neuro-feedback interlock
 │
 │
@@ -108,7 +109,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 24 sequential notebook cells (01_ through 24_)
+    └── README.md                      # 25 sequential notebook cells (01_ through 25_)
 
 
 
