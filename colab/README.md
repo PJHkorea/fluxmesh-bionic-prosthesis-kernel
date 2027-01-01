@@ -1,14 +1,15 @@
 # Google Colab Step-by-Step Verification Track
 
-This directory contains **25 sequential notebook cells (`01_` through `25_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 & RISC-V bare-metal BSP register tests, end-to-end patient sEMG calibration ROM integration, the optional charge-balanced biphasic TENS neuro-feedback extension, and nonlinear physical plant gravity-slip sweeps on a standard Google Colab CPU runtime.
+This directory contains **26 sequential notebook cells (`01_` through `26_`)** to reproduce all kernel simulations, analog front-end DSP tests, safety stress suites, actuator $I^2t$ thermal checks, MCU cross-compilations, 48-channel anatomical ROM verifications, STM32H7 & RISC-V bare-metal BSP register tests, end-to-end patient sEMG calibration ROM integration, the optional charge-balanced biphasic TENS neuro-feedback extension, nonlinear physical plant gravity-slip sweeps, and closed-loop TENS blanking interlock sweeps on a standard Google Colab CPU runtime.
 
 ## How to Run
 
 1. **Select CPU Runtime:** Open a new Google Colab notebook (`Runtime > Change runtime type > CPU`). No GPU is required.
-2. **Paste Cells in Order (`01_` → `25_`):** Copy each file into its own code cell and run them sequentially.
+2. **Paste Cells in Order (`01_` → `26_`):** Copy each file into its own code cell and run them sequentially.
    * Cells `01_` through `05_`, `08_`, and `10_` emit the core C11 headers into `/content/` via `%%writefile`.
-   * Cells `06_`, `07_`, `09_`, and `11_` through `25_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), patient sEMG calibration tool (`20_` & `21_`), RISC-V RV64GC bare-metal BSP (`22_` & `23_`), the optional charge-balanced biphasic TENS sensory feedback extension (`24_`), and the nonlinear physical plant gravity-slip benchmark (`25_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
+   * Cells `06_`, `07_`, `09_`, and `11_` through `26_` write the test harnesses, topology compiler, sensor layout, multi-finger hand port, STM32H7 bare-metal BSP (`18_` & `19_`), patient sEMG calibration tool (`20_` & `21_`), RISC-V RV64GC bare-metal BSP (`22_` & `23_`), the optional charge-balanced biphasic TENS sensory feedback extension (`24_`), the nonlinear physical plant gravity-slip benchmark (`25_`), and the closed-loop TENS blanking interlock sweep (`26_`), including commented-out `!gcc` / `!python3` commands at the bottom for instant execution.
 3. **Flat Include Path Note:** Because every file is created directly inside `/content/`, GCC automatically resolves quoted `#include "..."` headers from the current directory (`/content/`) when uncommenting the build lines at the bottom of the verification cells.
+
 
 
 
@@ -48,9 +49,11 @@ This directory contains **25 sequential notebook cells (`01_` through `25_`)** t
 * **`22_riscv_bsp_port.py`** — Writes the reference RISC-V RV64GC bare-metal Board Support Package (`riscv_bsp_port.c`) configuring FPU activation (`mstatus.FS`), 12-bit 5-axis PWM (`PWM0`/`PWM1`), drift-free 1 kHz CLINT timer (`mtimecmp`), and PLIC DMA routing with `fence iorw, iorw` (`~26.6 KB`).
 * **`23_test_riscv_bsp.py`** — Writes and runs the 5-part mock MMIO register, PLIC handshake, and 1 kHz CLINT timer verification harness (`test_riscv_bsp.c`).
 
-### Stage 6: Bidirectional Neuroprosthesis & Nonlinear Physics Validation (`24_` – `25_`)
+### Stage 6: Bidirectional Neuroprosthesis & Nonlinear Physics Validation (`24_` – `26_`)
 * **`24_sensory_feedback_port.py`** — Writes and runs the standalone charge-balanced biphasic TENS sensory feedback safety interlock (`sensory_feedback_port.c`), verifying symmetric `+I / 0 / -I` waveform balance (`0.000000 uC` net DC charge), 15.0 mA / 50 Hz clamping, sEMG crosstalk blanking flags, and permanent `> 2.0 uC` charge-drift / `NaN` lockout.
 * **`25_test_gravity_slip.py`** — Writes and runs the 9-case closed-loop nonlinear physical plant sweep (`test_gravity_slip.c`) modeling planetary gear backlash, Stribeck/Coulomb stiction, and Kelvin-Voigt viscoelastic object deformation under dynamic walking perturbations.
+* **`26_test_tens_blanking_loop.py`** — Writes and runs the closed-loop 50 Hz TENS stimulation artifact leakage sweep (`test_tens_blanking_loop.c`), directly verifying `fluxmesh_emg_dsp_step_gated()` hold-off windows (`0`–`8 ms`) against tissue-electrode capacitive discharge tails (`tau = 2.5 ms`).
+
 
 
 ## Reference Terminal Outputs
@@ -84,6 +87,7 @@ This directory contains **25 sequential notebook cells (`01_` through `25_`)** t
 [PASS] Test 2: DC Offset + 5 Hz Motion Artifact suppressed -> Output: 0.2065 (Target < 0.50)
 [PASS] Test 3: 1000 uV MVC Burst (with 60Hz+DC noise) -> Scaled Envelope: 12.97 (Optimal 10..16)
 [PASS] Test 4: NaN/Rail fault isolated (-99.0f) & IIR state recovered cleanly -> 0.0812
+[PASS] Test 5: 50 Hz TENS Artifact Blanking Interlock -> Unblanked: 448/500 (3.13 Nm) vs Gated (5 ms): 0/500 (0.00 Nm)
 ```
 
 ### `11_test_actuator_driver.py` Output
@@ -214,3 +218,13 @@ This directory contains **25 sequential notebook cells (`01_` through `25_`)** t
 [PROD-KERNEL] mu=0.55 | k= 18000 | PeakTrq=0.45Nm | Slip=  0.0mm | Crush= 0.62/  1.0mm -> [PASS (STABLE)]
 ```
 
+### `26_test_tens_blanking_loop.py` Output (Closed-Loop 50 Hz TENS Blanking Sweep)
+```text
+=== Closed-Loop 50 Hz TENS Artifact -> Production Gated DSP Sweep ===
+Blanking Hold-Off =  0 ms | False Grasp Ticks = 448/500 | Peak Spurious Torque = 3.13 Nm -> [FAIL (SELF-OSCILLATION)]
+Blanking Hold-Off =  2 ms | False Grasp Ticks = 426/500 | Peak Spurious Torque = 0.84 Nm -> [FAIL (SELF-OSCILLATION)]
+Blanking Hold-Off =  4 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
+Blanking Hold-Off =  5 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
+Blanking Hold-Off =  6 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
+Blanking Hold-Off =  8 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
+```
