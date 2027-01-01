@@ -20,6 +20,7 @@
 | **48-Ch 3D Tactile** | **3-Axis Magnetic Soft Tactile Array**<br>*(e.g., XELA uSkin / MLX90393 nodes)* | 48 nodes (Thumb: 8-Ch, Digits 1–4: 10-Ch each), 1 kHz scan rate | Maps directly to `bionic_hand_5finger_48ch.csv` and 3D tangent curl ($\vec{n} \times \vec{G}$) |
 | **Haptic Actuator** | **Coin LRA / ERM Vibration Motor** | 3.3V driven via MOSFET/GPIO, fast spin-up (< 15 ms) | Triggered by non-blocking 50 ms contact pulse (`HAND_HAPTIC_PULSE_MS`) |
 | **Power Supply** | **3S LiPo / Li-Ion Battery Pack** | 11.1V nominal (12.6V max), 1,500–2,200 mAh (~90–120 g) | Matches `v_bus = 12.0f`; supports 16–20+ hrs operation via `__WFI()` sleep gating |
+| **TENS Neuro-Feedback** *(Optional Shadow Path)* | **Isolated Sub-MCU + Biphasic Current Source** | Optical/digital isolation, $\le 2.0\ \mu\text{C}$ DC fuse, 1-bit GPIO blanking sync line | Connects via 16B CRC8 Shadow Bridge (`sensory_feedback_port.c`) and triggers `5 ms` `fluxmesh_emg_dsp_step_gated()` hold |
 
 ---
 
