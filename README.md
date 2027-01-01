@@ -97,7 +97,8 @@ fluxmesh-bionic-prosthesis-kernel/
 │   ├── test_stm32h7_bsp.c                   # Host SIL & mock CMSIS register verification harness for STM32H7 BSP
 │   ├── riscv_bsp_port.c                     # Reference RISC-V RV64GC bare-metal BSP (CLINT 1kHz, PLIC DMA, PWM)
 │   ├── test_riscv_bsp.c                     # Host SIL & mock MMIO register verification harness for RISC-V BSP
-│   └── sensory_feedback_port.c              # [Optional Extension] Charge-balanced biphasic TENS neuro-feedback interlock
+│   ├── sensory_feedback_port.c              # [Optional Extension] Charge-balanced biphasic TENS neuro-feedback interlock
+│   └── shadow_submcu_port.c                 # [Optional Extension] Isolated Shadow-Path Sub-MCU (TENS, BLE & BMS UVLO)
 │
 │
 ├── tools/                             # Offline ROM Compilers & Utilities
@@ -112,7 +113,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 26 sequential notebook cells (01_ through 26_)
+    └── README.md                      # 27 sequential notebook cells (01_ through 27_)
 
 
 
@@ -313,7 +314,7 @@ fluxmesh-bionic-prosthesis-kernel/
 [PASS] Test 7: Bridge freshness watchdog (> 30 ms stale) -> 0.00 mA & 0.000000 uC net charge
 ```
 
-### `examples/test_gravity_slip.c` Output (Nonlinear Physical Plant Gravity-Slip Sweep)
+### examples/test_gravity_slip.c Output (Nonlinear Physical Plant Gravity-Slip Sweep)
 ```text
 === Production Kernel (fluxmesh_slip_torque.h) + Nonlinear Plant Sweep ===
 [PROD-KERNEL] mu=0.20 | k=   800 | PeakTrq=4.50Nm | Slip=  6.3mm | Crush=47.99/ 49.7mm -> [PASS (STABLE)]
@@ -327,7 +328,7 @@ fluxmesh-bionic-prosthesis-kernel/
 [PROD-KERNEL] mu=0.55 | k= 18000 | PeakTrq=0.45Nm | Slip=  0.0mm | Crush= 0.62/  1.0mm -> [PASS (STABLE)]
 ```
 
-### `26_test_tens_blanking_loop.py` Output (Closed-Loop 50 Hz TENS Blanking Sweep)
+### 26_test_tens_blanking_loop.py Output (Closed-Loop 50 Hz TENS Blanking Sweep)
 ```text
 === Closed-Loop 50 Hz TENS Artifact -> Production Gated DSP Sweep ===
 Blanking Hold-Off =  0 ms | False Grasp Ticks = 448/500 | Peak Spurious Torque = 3.13 Nm -> [FAIL (SELF-OSCILLATION)]
@@ -336,6 +337,16 @@ Blanking Hold-Off =  4 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque =
 Blanking Hold-Off =  5 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
 Blanking Hold-Off =  6 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
 Blanking Hold-Off =  8 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
+```
+
+### examples/shadow_submcu_port.c Output (Galvanically Isolated Shadow-Path Sub-MCU)
+```text
+=== FluxMesh Shadow-Path Sub-MCU SIL Verification ===
+[PASS] Scenario 1: UART 16B Framing (20 OK) & 10 Hz BLE Binary Telemetry (CRC8 0x03)
+[PASS] Scenario 2: Mid-Pulse UVLO (3201 mV) completed -I balance (0.000000 uC) before HV cutoff
+[PASS] Scenario 3: Battery Hysteresis Recovery (3774 mV >= 3450 mV) auto-restored HV & TENS
+[PASS] Scenario 4: Isolation Link Watchdog (> 30 ms stale) -> 0.00 mA E-Stop
+All Sub-MCU Shadow-Path SIL Verification Tests PASSED!
 ```
 
 ---
@@ -411,6 +422,9 @@ gcc -O3 -std=c11 -Wall -Wextra examples/sensory_feedback_port.c -lm -o tens_sil 
 
 # 11. Nonlinear Physical Plant & Gravity-Aligned Translational Slip Verification
 gcc -O3 -std=c11 -Wall -Wextra -Idescending examples/test_gravity_slip.c -lm -o test_gravity_slip && ./test_gravity_slip
+
+# 12. [Optional Extension] Galvanically Isolated Shadow-Path Sub-MCU Firmware (Host SIL Verification)
+gcc -O2 -std=c11 -Wall -Wextra -Iexamples -DHOST_SIL_TEST examples/shadow_submcu_port.c -lm -o shadow_sil && ./shadow_sil
 
 ```
 
