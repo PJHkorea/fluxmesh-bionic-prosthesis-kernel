@@ -141,13 +141,12 @@ To prevent limit-cycle oscillation or persistent state corruption after an ADC r
 
 To convert clamped joint torque commands ($\tau_{\text{cmd}}$) into hardware timer PWM compare ticks without runtime floating-point division, inverse drivetrain constants ($\kappa_I = \frac{1}{K_t \cdot N_{\text{gear}} \cdot \eta}$ and $\kappa_{\text{PWM}} = \frac{\text{ARR}\_{\max}}{V_{\text{bus}}}$) are precomputed in ROM:
 
-$$I_{\text{req}} = \text{clamp}\big(\tau_{\text{cmd}} \cdot \kappa_I,, 0.0,, I_{\text{peak}}\big), \qquad I_k = I_{k-1} + \text{clamp}\big(I_{\text{req}} - I_{k-1},, -\Delta I_{\max},, +\Delta I_{\max}\big)$$
+$$I_{\text{req}} = \text{clamp}\big(\tau_{\text{cmd}} \cdot \kappa_I,\ 0.0,\ I_{\text{peak}}\big), \qquad I_k = I_{k-1} + \text{clamp}\big(I_{\text{req}} - I_{k-1},\ -\Delta I_{\max},\ +\Delta I_{\max}\big)$$
 
-Winding thermal energy $E_{\text{th}}$ (in Joules) is integrated over each step $\Delta t$ using a discrete 1st-order electro-thermal RC balance between Joule heating ($I_k^2 R$) and passive dissipation ($I_{\text{cont}}^2 R$):
+Winding thermal energy $E_{\text{th}}$ (in Joules) is integrated over each step $\Delta t$ using a discrete 1st-order electro-thermal RC balance between Joule heating ($I_k^2 R \Delta t$) and Newtonian convective cooling ($\lambda_{\text{cool}} E_{\text{th}, k-1}$), clamped at an upper thermal ceiling of $1.2\, C_{\text{th}}$:
 
-$$E_{\text{th}, k} = \max\Big(0.0,, E_{\text{th}, k-1} + \big(I_k^2 - I_{\text{cont}}^2\big) R \cdot \Delta t\Big)$$
+$$E_{\text{th}, k} = \text{clamp}\Big(E_{\text{th}, k-1} + I_k^2 R \Delta t - \lambda_{\text{cool}} E_{\text{th}, k-1},\ 0.0,\ 1.2\, C_{\text{th}}\Big)$$
 
-When $E_{\text{th}, k}$ exceeds $80\%$ of the winding thermal capacity $C_{\text{th}}$, current is linearly derated toward $I_{\text{cont}}$ to prevent coil burnout under prolonged stall. Finally, armature voltage feed-forward compensates Back-EMF ($K_e \omega$) prior to PWM duty scaling:
+When $E_{\text{th}, k}$ exceeds the $70\%$ warning threshold ($0.70\, C_{\text{th}}$), current is linearly derated toward $I_{\text{cont}}$ to prevent coil burnout under prolonged stall. Finally, armature voltage feed-forward compensates Back-EMF ($K_e \omega$) prior to PWM duty scaling:
 
-$$V_{\text{cmd}} = I_k R + K_e \omega, \qquad \text{PWM}_{\text{ticks}} = \left\lfloor \text{clamp}\big(V_{\text{cmd}} \cdot \kappa_{\text{PWM}},, 0.0,, \text{ARR}_{\max}\big) \right\rfloor$$
-
+$$V_{\text{cmd}} = I_k R + K_e \omega, \qquad \text{PWM}_{\text{ticks}} = \left\lfloor \text{clamp}\big(V_{\text{cmd}} \cdot \kappa_{\text{PWM}},\ 0.0,\ \text{ARR}_{\max}\big) \right\rfloor$$
