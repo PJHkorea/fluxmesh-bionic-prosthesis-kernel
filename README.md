@@ -152,9 +152,9 @@ fluxmesh-bionic-prosthesis-kernel/
 | **Execution Complexity** | Strictly deterministic `O(1)` per tick across fixed 32-Ch / N-Ch loops |
 | **Memory Model** | Zero heap allocation (`malloc`-free), static ROM/RAM structs, 1-clock bank swap ready |
 | **Control Flow** | Branchless arithmetic masking in hot paths to prevent pipeline stalls |
-| **Signal Conditioning** | `60 Hz` powerline notch, `30–450 Hz` bandpass, and IIR delay-line `NaN`/rail reset |
+| **Signal Conditioning** | `60 Hz` powerline notch, `30–450 Hz` bandpass, IIR `NaN`/rail reset, and `5 ms` TENS blanking hold |
 | **Sensor Fault Tolerance** | Graceful degradation under multi-channel sEMG (`-99.0f`/`NaN`) and tactile cell dropouts |
-| **Actuator Protection** | Dual-stage torque ceiling clamping (`max_torque_nm`), slew-rate limiting, and $I^2t$ thermal derating |
+| **Actuator Protection** | Dual-stage torque ceiling (`max_torque_nm`), `Mode 0` release override, slew-rate limit, and $I^2t$ thermal derating |
 
 
 ---
