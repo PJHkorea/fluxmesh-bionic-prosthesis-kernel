@@ -1,4 +1,4 @@
-/* %%writefile sensory_feedback_port.c */
+%%writefile sensory_feedback_port.c
 /**
  * @file sensory_feedback_port.c
  * @brief Charge-Balanced Biphasic TENS Sensory Feedback Safety Interlock & Shadow Bridge.
@@ -32,7 +32,9 @@
 #define TENS_CONTACT_THRESH       8.0f    /* Minimum tactile pressure to initiate feedback */
 #define TENS_PRESSURE_FULL_SCALE  60.0f   /* Tactile pressure mapping to 15.0 mA */
 #define TENS_NET_CHARGE_FUSE_UC   2.0f    /* Max allowed DC charge imbalance (2.0 uC) */
-#define TENS_BLANKING_HOLD_MS     5U      /* Post-pulse sEMG artifact blanking window (4 ms) */
+#define TENS_BLANKING_HOLD_MS     5U      /* Post-pulse sEMG artifact blanking window (5 ms) */
+#define TENS_SHADOW_TIMEOUT_MS    30U     /* Max allowed stale interval (~3x 100 Hz tx period) */
+
 
 /* 16-Byte Word-Aligned Shadow Telemetry Packet (Zero HardFault risk on Cortex-M/RISC-V) */
 typedef struct __attribute__((aligned(4))) {
@@ -157,13 +159,19 @@ typedef struct {
     uint16_t  refractory_rem_ms;  /* Remaining inter-pulse interval (ms) */
     uint8_t   blanking_rem_ms;    /* Remaining sEMG crosstalk blanking counter (ms) */
     bool      fault_latched;      /* Permanent safety lockout on NaN or charge imbalance */
+
+    /* Bridge freshness watchdog state (prevents stale packet stimulation) */
+    uint16_t  last_rx_seq;        /* Last valid sequence number received from bridge */
+    uint8_t   stale_ticks;        /* Consecutive 1 kHz ticks without a new sequence number */
+    bool      has_rx_once;        /* True after initial valid packet reception */
 } TensInterlockState;
 
 typedef struct {
     float dac_current_ma;         /* Signed biphasic DAC command [-15.0f, +15.0f] mA */
-    bool  emg_blanking_active;    /* True during pulse + 4 ms recovery to block sEMG artifacts */
+    bool  emg_blanking_active;    /* True during pulse + 5 ms recovery to block sEMG artifacts */
     bool  fault_latched;          /* True if safety interlock tripped */
 } TensStimOutput;
+
 
 static inline float tens_clamp_f32(float x, float lo, float hi) {
     x = (x < lo) ? lo : x;
@@ -181,7 +189,11 @@ static inline void fluxmesh_tens_init(TensInterlockState *const st) {
     st->refractory_rem_ms = 0U;
     st->blanking_rem_ms   = 0U;
     st->fault_latched     = false;
+    st->last_rx_seq       = 0U;
+    st->stale_ticks       = 0U;
+    st->has_rx_once       = false;
 }
+
 
 static inline TensStimOutput fluxmesh_tens_step(
     TensInterlockState *const st,
@@ -216,6 +228,8 @@ static inline TensStimOutput fluxmesh_tens_step(
             return out;
         }
     }
+
+
 
     /* 3. Non-Blocking Biphasic State Machine (1 ms per state) */
     switch (st->phase) {
@@ -284,14 +298,28 @@ static inline TensStimOutput fluxmesh_tens_step(
 }
 
 /**
- * @brief Convenience 1 kHz Shadow Tick: Consumes 16-byte bridge packet and steps TENS FSM.
+ * @brief Convenience 1 kHz Shadow Tick: Consumes 16-byte bridge packet, enforces
+ *        sequence-number freshness watchdog, and steps the charge-balanced TENS FSM.
  */
 static inline TensStimOutput fluxmesh_tens_shadow_tick(TensInterlockState *const st) {
     TactileShadowPacket pkt;
     bool valid = fluxmesh_tens_shadow_consume(&pkt);
-    bool enable = valid && (pkt.active_mode > 0U) && (pkt.contact_mask != 0U);
+
+    /* Bridge freshness watchdog: track monotonic sequence updates */
+    if (valid && (!st->has_rx_once || (pkt.seq_num != st->last_rx_seq))) {
+        st->last_rx_seq = pkt.seq_num;
+        st->stale_ticks = 0U;
+        st->has_rx_once = true;
+    } else if (st->stale_ticks < 255U) {
+        st->stale_ticks++;
+    }
+
+    bool fresh  = st->has_rx_once && (st->stale_ticks <= TENS_SHADOW_TIMEOUT_MS);
+    bool enable = valid && fresh && (pkt.active_mode > 0U) && (pkt.contact_mask != 0U);
+
     return fluxmesh_tens_step(st, pkt.peak_pressure, pkt.max_slip_score, enable);
 }
+
 
 /* ========================================================================== */
 /* Self-Contained Host SIL & Medical Safety Verification Suite                */
@@ -358,6 +386,23 @@ int main(void) {
     printf("[PASS] Test 5 & 6: 16B Shadow CRC8 EMI corruption completed cathodic balance (%.6f uC) -> 0.00 mA\n",
            tens.net_charge_uc);
 
+    /* [TEST 7] Bridge Freshness Watchdog Timeout (Stale Packet Cutoff + Charge Balance) */
+    fluxmesh_tens_init(&tens);
+    fluxmesh_tens_shadow_publish(1U, 0x03U, 45.0f, 1.0f); /* Fresh packet with high slip */
+
+    TensStimOutput w_out = { 0.0f, false, false };
+    /* Advance (TENS_SHADOW_TIMEOUT_MS + 2) ticks without publishing new packets */
+    for (uint32_t t = 0U; t <= (TENS_SHADOW_TIMEOUT_MS + 1U); ++t) {
+        w_out = fluxmesh_tens_shadow_tick(&tens);
+    }
+
+    assert(tens.stale_ticks > TENS_SHADOW_TIMEOUT_MS);
+    assert(w_out.dac_current_ma == 0.0f);
+    assert(tens_abs_f32(tens.net_charge_uc) < 1e-6f);
+    printf("[PASS] Test 7: Bridge freshness watchdog (> %u ms stale) -> 0.00 mA & %.6f uC net charge\n",
+           TENS_SHADOW_TIMEOUT_MS, tens.net_charge_uc);
+
     return 0;
 }
 #endif /* SENSORY_FEEDBACK_NO_MAIN */
+
