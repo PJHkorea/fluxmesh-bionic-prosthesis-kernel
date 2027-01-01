@@ -108,6 +108,37 @@ static inline void fluxmesh_tens_shadow_publish(
     g_tens_shadow_active_idx = back_idx;
 }
 
+
+/**
+ * @brief Non-Intrusive 2-MCU Wire Serializer: Packs a 16-byte CRC8 frame into
+ *        a UART/SPI DMA TX buffer without coupling to any vendor HAL.
+ */
+static inline void fluxmesh_tens_shadow_pack_tx(
+    uint8_t out_wire_buf[16],
+    uint8_t active_mode,
+    uint8_t contact_mask,
+    float peak_pressure,
+    float max_slip_score,
+    uint16_t *const io_seq
+) {
+    if ((out_wire_buf == NULL) || (io_seq == NULL)) {
+        return;
+    }
+    TactileShadowPacket frame = {
+        .sync           = TENS_SHADOW_SYNC_HEADER,
+        .active_mode    = active_mode,
+        .contact_mask   = contact_mask,
+        .peak_pressure  = peak_pressure,
+        .max_slip_score = max_slip_score,
+        .seq_num        = (*io_seq)++,
+        .reserved       = 0U,
+        .crc8           = 0U
+    };
+    frame.crc8 = tens_calc_crc8((const volatile uint8_t *)&frame, sizeof(TactileShadowPacket) - 1U);
+    __builtin_memcpy(out_wire_buf, &frame, sizeof(TactileShadowPacket));
+}
+
+
 /**
  * @brief Shadow Consumer: Reads latest 16-byte snapshot and verifies CRC8 & NaN safety.
  */
@@ -402,9 +433,23 @@ int main(void) {
     printf("[PASS] Test 7: Bridge freshness watchdog (> %u ms stale) -> 0.00 mA & %.6f uC net charge\n",
            TENS_SHADOW_TIMEOUT_MS, tens.net_charge_uc);
 
+    /* [TEST 8] Non-Intrusive 2-MCU Wire Serializer (fluxmesh_tens_shadow_pack_tx) */
+    uint8_t wire_tx[16] = {0};
+    uint16_t wire_seq = 42U;
+    fluxmesh_tens_shadow_pack_tx(NULL, 1U, 0x03U, 34.0f, 0.5f, &wire_seq); /* Must safely ignore NULL */
+    assert(wire_seq == 42U);
+
+    fluxmesh_tens_shadow_pack_tx(wire_tx, 1U, 0x1FU, 48.0f, 1.2f, &wire_seq);
+    assert(wire_seq == 43U);
+    assert(tens_calc_crc8(wire_tx, 15U) == wire_tx[15]);
+    printf("[PASS] Test 8: 2-MCU UART/SPI wire serializer verified (16B CRC8 0x%02X, Seq 42->43)\n",
+           wire_tx[15]);
+
     return 0;
 }
 #endif /* SENSORY_FEEDBACK_NO_MAIN */
+
+
 
 
 /* !gcc -O3 -std=c11 -Wall -Wextra sensory_feedback_port.c -lm -o tens_sil && ./tens_sil */
