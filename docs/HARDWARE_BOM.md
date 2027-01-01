@@ -22,6 +22,20 @@
 | **Power Supply** | **3S LiPo / Li-Ion Battery Pack** | 11.1V nominal (12.6V max), 1,500–2,200 mAh (~90–120 g) | Matches `v_bus = 12.0f`; supports 16–20+ hrs operation via `__WFI()` sleep gating |
 | **TENS Neuro-Feedback** *(Optional Shadow Path)* | **Isolated Sub-MCU + Biphasic Current Source** | Optical/digital isolation, $\le 2.0\ \mu\text{C}$ DC fuse, 1-bit GPIO blanking sync line | Connects via 16B CRC8 Shadow Bridge (`sensory_feedback_port.c`) and triggers `5 ms` `fluxmesh_emg_dsp_step_gated()` hold |
 
+## 1.2 Tier 2: Low-Cost Maker & Prototyping BOM (~$150–$200 Target)
+
+Because **`fluxmesh-bionic-prosthesis-kernel`** embeds software-level signal conditioning (60 Hz notch, 30–450 Hz BPF), mathematical 3D tangential slip reconstruction ($\vec{n} \times \vec{G}$), and multi-channel dropout compensation (`alive_comp`) directly in C11, the entire system can be built at **~10% of the clinical BOM cost** without modifying kernel source files—only updating ROM parameters.
+
+| Subsystem | Low-Cost Alternative | Key Specifications | Kernel Alignment & Trade-Offs |
+| :--- | :--- | :--- | :--- |
+| **Main MCU** | **STM32G431 / STM32F411**<br>*(or Raspberry Pi RP2350)* | ARM Cortex-M4F / M33 @ 150–170 MHz, Single-Precision FPU, SPI/ADC DMA | **100% Compatible.** Soft-FP64 in Layer 2 takes ~150–200 µs (< 20% of 1 kHz budget) due to `sqrt()`-free math |
+| **Actuator & Gearbox (×5)** | **12 mm Coreless Planetary DC Gearmotor** *(e.g., N20 / 1215 Planetary)* | 6V–12V Coreless DC + 3-stage metal planetary gearhead (100:1 – 150:1) | Update $K_t$, $R$, and gear ratio in `fluxmesh_actuator_rom_init()`; higher backlash absorbed by ratchet hysteresis |
+| **Motor Driver (×5)** | **3× TI DRV8833** *(Dual H-Bridge)*<br>*(or TB6612FNG)* | Dual brushed DC driver per IC, 1.5 A continuous per channel, low $R_{\text{DS(on)}}$ | Driven directly by 12-bit PWM (`0..4095`); $I^2t$ thermal model protects low-cost windings from stall burnout |
+| **sEMG AFE (16–32 Ch)** | **4× TI ADS1299** *(or INA333 Inst-Amp + 74HC4067 MUX -> MCU ADC)* | 24-bit biopotential ADC or 1000× analog gain stage + 1 kHz multiplexed ADC | Kernel's built-in 60 Hz notch + 30–450 Hz BPF suppresses raw analog hum without expensive AFE ASICs |
+| **sEMG Electrodes** | **ENIG Gold-Plated FPCB Pads**<br>*(or Stainless Steel Snap Buttons)* | Integrated directly onto inner socket flex-PCB, zero recurring consumable cost | Electrode impedance drift and occasional dropouts automatically compensated via `alive_comp` (up to 2.0×) |
+| **48-Ch Tactile Array** | **1D Piezoresistive (Velostat / FSR) Matrix + 3× 74HC4067 MUX** | 48 single-axis pressure taxels scanned at 1 kHz via 16-ch analog multiplexers | **Key Architectural Advantage:** Layer 2 computes $\vec{n} \times \vec{G}$ from 1D pressure gradients to synthesize 3D slip vectors |
+| **Power Supply** | **2S / 3S 18650 Li-Ion Pack (×2–3 cells)** | 7.4V–11.1V nominal, 2,500 mAh, standard BMS protection board | Set `v_bus` in `ActuatorDrivetrainROM` to match pack voltage (`7.4f` or `11.1f`) |
+
 ---
 
 ## 2. Detailed Engineering Rationale
