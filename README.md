@@ -109,7 +109,7 @@ fluxmesh-bionic-prosthesis-kernel/
 │   └── HARDWARE_BOM.md                # Recommended MCU, coreless DC, AFE & tactile sensor BOM
 │
 └── colab/                             # Step-by-Step Google Colab Reproduction Track
-    └── README.md                      # 25 sequential notebook cells (01_ through 25_)
+    └── README.md                      # 26 sequential notebook cells (01_ through 26_)
 
 
 
@@ -233,6 +233,7 @@ fluxmesh-bionic-prosthesis-kernel/
 [PASS] Test 2: DC Offset + 5 Hz Motion Artifact suppressed -> Output: 0.2065 (Target < 0.50)
 [PASS] Test 3: 1000 uV MVC Burst (with 60Hz+DC noise) -> Scaled Envelope: 12.97 (Optimal 10..16)
 [PASS] Test 4: NaN/Rail fault isolated (-99.0f) & IIR state recovered cleanly -> 0.0812
+[PASS] Test 5: 50 Hz TENS Artifact Blanking Interlock -> Unblanked: 448/500 (3.13 Nm) vs Gated (5 ms): 0/500 (0.00 Nm)
 
 === FluxMesh Actuator Driver & I2t Thermal Protection Verification ===
 [PASS] Test 1: Slew-rate limiter clamped step jump -> Tick 1 Current: 0.50 A (Req: 3.75 A)
@@ -320,6 +321,17 @@ fluxmesh-bionic-prosthesis-kernel/
 [PROD-KERNEL] mu=0.55 | k=   800 | PeakTrq=0.45Nm | Slip=  0.0mm | Crush=14.06/ 16.0mm -> [PASS (STABLE)]
 [PROD-KERNEL] mu=0.55 | k=  5000 | PeakTrq=0.45Nm | Slip=  0.0mm | Crush= 2.25/  3.0mm -> [PASS (STABLE)]
 [PROD-KERNEL] mu=0.55 | k= 18000 | PeakTrq=0.45Nm | Slip=  0.0mm | Crush= 0.62/  1.0mm -> [PASS (STABLE)]
+```
+
+### `26_test_tens_blanking_loop.py` Output (Closed-Loop 50 Hz TENS Blanking Sweep)
+```text
+=== Closed-Loop 50 Hz TENS Artifact -> Production Gated DSP Sweep ===
+Blanking Hold-Off =  0 ms | False Grasp Ticks = 448/500 | Peak Spurious Torque = 3.13 Nm -> [FAIL (SELF-OSCILLATION)]
+Blanking Hold-Off =  2 ms | False Grasp Ticks = 426/500 | Peak Spurious Torque = 0.84 Nm -> [FAIL (SELF-OSCILLATION)]
+Blanking Hold-Off =  4 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
+Blanking Hold-Off =  5 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
+Blanking Hold-Off =  6 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
+Blanking Hold-Off =  8 ms | False Grasp Ticks =   0/500 | Peak Spurious Torque = 0.00 Nm -> [PASS (IMMUNE)]
 ```
 
 ---
