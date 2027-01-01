@@ -1,4 +1,4 @@
-%%writefile sensory_feedback_port.c
+/* %%writefile sensory_feedback_port.c */
 /**
  * @file sensory_feedback_port.c
  * @brief Charge-Balanced Biphasic TENS Sensory Feedback Safety Interlock & Shadow Bridge.
@@ -406,3 +406,5 @@ int main(void) {
 }
 #endif /* SENSORY_FEEDBACK_NO_MAIN */
 
+
+/* !gcc -O3 -std=c11 -Wall -Wextra sensory_feedback_port.c -lm -o tens_sil && ./tens_sil */
