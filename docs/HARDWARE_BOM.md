@@ -67,3 +67,51 @@ When deploying `examples/multi_finger_hand_port.c` onto target silicon:
    * **TIM1 (5-Ch PWM):** Configure center-aligned PWM (`ARR = 4095`) and write `g_cmd_pwm_ticks[d]` to `TIM1->CCR[d]`.
    * **TIM2 (1 kHz Hard Real-Time ISR):** Trigger `prosth_1khz_timer_isr()` at the highest NVIC interrupt priority (`Priority 0`).
    * **SPI/ADC Circular DMA:** Trigger `prosth_emg_dma_isr()` and `prosth_tact_dma_isr()` at `Priority 1` upon half/full transfer completion.
+
+---
+
+---
+
+## 4. Tier 2 Analog MUX Scanning & Pinout Guide (STM32G4 Reference)
+
+When deploying the low-cost **Tier 2 BOM** (`STM32G431 / G474` + `5× 74HC4067` 16-ch analog multiplexers + 1D Velostat tactile matrix), all 80 analog channels (`32-Ch sEMG` + `48-Ch Tactile`) are scanned deterministically within each `1 ms` control period without CPU polling overhead.
+
+### 4.1 Parallel MUX Topology & 16 kHz Hardware-Triggered Scan Timing
+
+By wiring the 4-bit address lines (`S0–S3`) of all five `74HC4067` multiplexers to a shared GPIO port, one address transition simultaneously routes **5 parallel analog channels** (`2 sEMG` + `3 Tactile`) into dual hardware ADCs (`ADC1` & `ADC2`):
+
+* **Parallel ADC Routing:**
+  * `MUX_EMG_0` (Ch 0..15) $\rightarrow$ `ADC1_IN1` (`PA0`)
+  * `MUX_EMG_1` (Ch 16..31) $\rightarrow$ `ADC1_IN2` (`PA1`)
+  * `MUX_TACT_0` (Thumb + Index, 16-Ch) $\rightarrow$ `ADC2_IN1` (`PA4`)
+  * `MUX_TACT_1` (Middle + Ring, 16-Ch) $\rightarrow$ `ADC2_IN2` (`PA5`)
+  * `MUX_TACT_2` (Pinky + Palm, 16-Ch) $\rightarrow$ `ADC2_IN3` (`PA6`)
+
+* **1 kHz (`1,000 µs`) Frame Timing & RC Settling Guard:**
+  * **Step 0–15 (`16 kHz` `TIM6` Trigger, `62.5 µs` per step):** `TIM6` advances `S0–S3` (`0..15`) via a single-cycle `GPIOC->ODR` write. A hardware timer delay (`15–20 µs`) allows the multiplexer $R_{\text{on}}$ (~$70\ \Omega$) and Velostat divider ($10\text{ k}\Omega$) to settle before triggering simultaneous `ADC1 + ADC2` DMA conversion (`~2.5 µs`), eliminating inter-channel crosstalk.
+  * **Frame Ready (`~955 µs`):** All 80 channels complete DMA transfer and flip the ping-pong bank pointer prior to the `1,000 µs` boundary.
+  * **Control Execution (`1,000 µs` `TIM2` Priority 0 ISR):** Executes the full 5-finger `fluxmesh` pipeline (`~150–200 µs` on Cortex-M4F) and halts in `__WFI()` sleep for the remaining ~80% of the cycle.
+
+### 4.2 Reference Pinout Map (`STM32G431 / G474`)
+
+| Functional Group | STM32G4 Pin(s) | Target Hardware | Configuration Notes |
+| :--- | :--- | :--- | :--- |
+| **Shared MUX Address** | `PC0, PC1, PC2, PC3` | All `74HC4067` `S0–S3` | Contiguous lower 4 bits for atomic 1-clock switching |
+| **MUX Global Enable** | `PC4` | All `74HC4067` `/EN` | Held `HIGH` during boot to block startup transients |
+| **sEMG Analog Inputs** | `PA0`, `PA1` | `MUX_EMG_0/1` (`Z`) | Biased at `1.65 V` ($V_{\text{ref}}/2$) after `INA333` (`Gain = 1000×`) |
+| **Tactile Analog Inputs** | `PA4`, `PA5`, `PA6` | `MUX_TACT_0/1/2` (`Z`) | Voltage divider with $10\text{ k}\Omega$ pull-down on `3.3 V` `VDDA` |
+| **5-Digit Motor PWM** | `PA8..PA11`, `PB13` | `DRV8833` PWM Inputs | Center-aligned `20 kHz` PWM, `ARR = 4095` |
+| **Motor Direction** | `PB0..PB4` | `DRV8833` Phase/Dir | Enables active release (`Mode 0`) and backdrive control |
+| **Contact Haptics** | `PB5` (GPIO Out) | Coin LRA/ERM MOSFET | Include `1N4148` flyback diode across motor terminals |
+| **TENS Blanking Sync** | `PB6` (EXTI / In) | Shadow Sub-MCU Sync | Drives `blanking_active` in `fluxmesh_emg_dsp_step_gated()` |
+
+### 4.3 Division-Free 12-Bit ADC Scaling Constants
+
+For `12-bit` ADC readings (`0..4095` at `3.3 V`) with a `1.65 V` mid-rail reference (`2048` counts) and `1000×` sEMG front-end gain, raw samples are converted into microvolts without runtime division:
+
+$$
+\mathtt{raw\_uv} = (\mathtt{adc\_val} - 2048.0\mathtt{f}) \times 0.80566\mathtt{f}
+$$
+
+
+For 1D Velostat taxels, subtracting the unloaded resting ADC baseline (`adc_idle`) yields a scalar pressure input that Layer 2 (`fluxmesh_3d_core.h`) automatically transforms into 3D tangential slip vectors via $\vec{n} \times \vec{G}$ .
